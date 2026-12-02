@@ -54,6 +54,7 @@ export const homepageOfferSchema = z.object({
     .max(200, "Announcement bar text must be 200 characters or less.")
     .optional()
     .default(""),
+  heroProductId: z.string().uuid().nullable().optional().default(null),
 });
 
 export type HomepageOfferInput = z.input<typeof homepageOfferSchema>;
@@ -73,4 +74,5 @@ export const DEFAULT_HOMEPAGE_OFFER: HomepageOfferConfig = {
   ctaLabel: "সংগ্রহ দেখুন · Explore Offers",
   ctaHref: "/shop",
   announcementText: DEFAULT_ANNOUNCEMENT_TEXT,
+  heroProductId: null,
 };

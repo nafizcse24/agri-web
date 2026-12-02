@@ -4,12 +4,13 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Edit, Eye, EyeOff, Search, Star, Trash2 } from "lucide-react";
+import { Crown, Edit, Eye, EyeOff, Search, Star, Trash2 } from "lucide-react";
 import type { AdminProductRow } from "@/lib/services/admin";
 import {
   deleteOrArchiveProductAction,
   toggleProductFlagAction,
 } from "@/lib/actions/admin";
+import { setHeroFeaturedProductAction } from "@/lib/actions/offer";
 import { formatBDT } from "@/lib/utils/currency";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,12 +18,16 @@ import { Input } from "@/components/ui/input";
 
 interface AdminProductsTableProps {
   products: AdminProductRow[];
+  heroProductId?: string | null;
 }
 
 /**
- * Interactive admin product catalog table with search, quick toggles, and safe delete/archive.
+ * Interactive admin product catalog table with search, quick toggles, Most Featured Hero spotlight, and safe delete/archive.
  */
-export function AdminProductsTable({ products }: AdminProductsTableProps) {
+export function AdminProductsTable({
+  products,
+  heroProductId = null,
+}: AdminProductsTableProps) {
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -46,6 +51,17 @@ export function AdminProductsTable({ products }: AdminProductsTableProps) {
   ) {
     setBusyId(id);
     const res = await toggleProductFlagAction(id, field, nextVal);
+    setBusyId(null);
+    setFeedback(res.message);
+    router.refresh();
+  }
+
+  async function handleHeroSpotlight(product: AdminProductRow) {
+    const isCurrentHero = heroProductId === product.id;
+    setBusyId(product.id);
+    const res = await setHeroFeaturedProductAction(
+      isCurrentHero ? null : product.id,
+    );
     setBusyId(null);
     setFeedback(res.message);
     router.refresh();
@@ -126,9 +142,17 @@ export function AdminProductsTable({ products }: AdminProductsTableProps) {
                         ) : null}
                       </div>
                       <div className="min-w-0">
-                        <p className="font-bangla truncate font-semibold text-foreground">
-                          {product.nameBn}
-                        </p>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <p className="font-bangla truncate font-semibold text-foreground">
+                            {product.nameBn}
+                          </p>
+                          {heroProductId === product.id ? (
+                            <Badge variant="orange" className="gap-1 text-[10px]">
+                              <Crown className="size-2.5" />
+                              Most Featured
+                            </Badge>
+                          ) : null}
+                        </div>
                         <p className="truncate text-xs text-muted-foreground">
                           {product.name}
                         </p>
@@ -213,6 +237,22 @@ export function AdminProductsTable({ products }: AdminProductsTableProps) {
                         aria-label="Toggle Featured"
                       >
                         <Star className="size-3" />
+                      </Button>
+
+                      <Button
+                        type="button"
+                        variant={heroProductId === product.id ? "default" : "outline"}
+                        size="icon-xs"
+                        disabled={isBusy}
+                        onClick={() => handleHeroSpotlight(product)}
+                        title={
+                          heroProductId === product.id
+                            ? "Unpin Most Featured (Hero Spotlight)"
+                            : "Make Most Featured (Pin to Homepage Hero Card)"
+                        }
+                        aria-label="Set Most Featured Hero Spotlight"
+                      >
+                        <Crown className="size-3" />
                       </Button>
                     </div>
                   </td>

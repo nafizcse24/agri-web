@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import {
   CatalogServiceError,
+  getCatalogProductCardById,
   getHomepageCatalogData,
 } from "@/lib/services/catalog";
 import { getPublicStoreSettings } from "@/lib/services/store-settings";
@@ -96,10 +97,21 @@ function HomepageCatalogSkeleton() {
   );
 }
 
+async function HomepageHeroSpotlight() {
+  const settings = await getPublicStoreSettings();
+  const heroProduct = await getCatalogProductCardById(
+    settings.homepageOffer.heroProductId,
+  ).catch(() => null);
+
+  return <HeroSection heroProduct={heroProduct} />;
+}
+
 export default function HomePage() {
   return (
     <>
-      <HeroSection />
+      <Suspense fallback={<HeroSection />}>
+        <HomepageHeroSpotlight />
+      </Suspense>
 
       <Suspense fallback={<HomepageCatalogSkeleton />}>
         <HomepageDynamicCatalog />

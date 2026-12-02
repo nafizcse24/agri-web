@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
+import { z } from "zod";
 import { requireAdminAction } from "@/lib/supabase/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { normalizeHomepageOffer } from "@/lib/services/store-settings";
@@ -32,7 +33,6 @@ export async function getAdminHomepageOffer(): Promise<AdminOfferLoadResult> {
     .maybeSingle();
 
   if (error) {
-    // Fallback if Migration 009 columns have not been applied in Supabase SQL Editor yet
     const { data: legacy } = await supabase
       .from("store_settings")
       .select("id")
@@ -57,7 +57,7 @@ export async function getAdminHomepageOffer(): Promise<AdminOfferLoadResult> {
 }
 
 /**
- * Saves the homepage promotional offer banner & announcement strip into store_settings.
+ * Saves the homepage promotional offer banner, announcement strip & hero spotlight into store_settings.
  */
 export async function updateHomepageOfferAction(
   settingsId: string | null,
@@ -86,6 +86,7 @@ export async function updateHomepageOfferAction(
       couponCode: v.couponCode,
       ctaLabel: v.ctaLabel,
       ctaHref: v.ctaHref,
+      heroProductId: v.heroProductId ?? null,
     };
 
     const payload = {
@@ -100,7 +101,10 @@ export async function updateHomepageOfferAction(
         .eq("id", settingsId);
 
       if (error) {
-        if (error.message.includes("homepage_offer") || error.message.includes("announcement_text")) {
+        if (
+          error.message.includes("homepage_offer") ||
+          error.message.includes("announcement_text")
+        ) {
           return {
             ok: false,
             message:
@@ -112,7 +116,10 @@ export async function updateHomepageOfferAction(
     } else {
       const { error } = await supabase.from("store_settings").insert(payload);
       if (error) {
-        if (error.message.includes("homepage_offer") || error.message.includes("announcement_text")) {
+        if (
+          error.message.includes("homepage_offer") ||
+          error.message.includes("announcement_text")
+        ) {
           return {
             ok: false,
             message:
@@ -126,16 +133,91 @@ export async function updateHomepageOfferAction(
     updateTag("store-settings");
     revalidatePath("/");
     revalidatePath("/admin/offers");
+    revalidatePath("/admin/products");
 
     return {
       ok: true,
-      message: "Homepage offer and announcement saved and published!",
+      message: "Homepage offer and spotlight settings saved!",
     };
   } catch (err) {
     return {
       ok: false,
       message:
         err instanceof Error ? err.message : "Failed to save homepage offer.",
+    };
+  }
+}
+
+/**
+ * Sets or clears the single "Most Featured" product showcased in the Homepage Hero Card.
+ */
+export async function setHeroFeaturedProductAction(
+  productId: string | null,
+): Promise<ActionResult> {
+  try {
+    await requireAdminAction();
+
+    if (productId !== null && !z.string().uuid().safeParse(productId).success) {
+      return { ok: false, message: "Invalid product ID." };
+    }
+
+    const supabase = await createSupabaseServerClient();
+
+    if (productId) {
+      const { data: prod } = await supabase
+        .from("products")
+        .select("id, name, is_active")
+        .eq("id", productId)
+        .maybeSingle();
+
+      if (!prod) {
+        return { ok: false, message: "Selected product not found." };
+      }
+      if (!prod.is_active) {
+        return {
+          ok: false,
+          message:
+            "Activate this product first before setting it as Most Featured on the homepage.",
+        };
+      }
+    }
+
+    const current = await getAdminHomepageOffer();
+    if (current.migrationPending) {
+      return {
+        ok: false,
+        message:
+          "Please run supabase/migrations/202612020009_phase10_homepage_offer.sql in Supabase SQL Editor first.",
+      };
+    }
+
+    const updatedOffer: HomepageOfferConfig = {
+      ...current.offer,
+      heroProductId: productId,
+    };
+
+    const saveRes = await updateHomepageOfferAction(
+      current.settingsId,
+      updatedOffer,
+    );
+
+    if (!saveRes.ok) {
+      return saveRes;
+    }
+
+    return {
+      ok: true,
+      message: productId
+        ? "Most Featured (Hero Spotlight) product updated on homepage!"
+        : "Removed Hero Spotlight product (homepage reverted to seasonal showcase).",
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      message:
+        err instanceof Error
+          ? err.message
+          : "Failed to update Most Featured product.",
     };
   }
 }

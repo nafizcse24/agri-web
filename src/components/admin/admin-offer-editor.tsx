@@ -26,10 +26,18 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormField } from "@/components/ui/form-field";
 
+interface ActiveProductOption {
+  id: string;
+  name: string;
+  nameBn: string;
+  sku: string;
+}
+
 interface AdminOfferEditorProps {
   settingsId: string | null;
   initialOffer: HomepageOfferConfig;
   migrationPending: boolean;
+  activeProducts?: ActiveProductOption[];
 }
 
 const LINK_PRESETS = [
@@ -49,9 +57,13 @@ export function AdminOfferEditor({
   settingsId,
   initialOffer,
   migrationPending,
+  activeProducts = [],
 }: AdminOfferEditorProps) {
   const router = useRouter();
   const [isActive, setIsActive] = useState(initialOffer.isActive);
+  const [heroProductId, setHeroProductId] = useState<string>(
+    initialOffer.heroProductId ?? "",
+  );
   const [badgeText, setBadgeText] = useState(initialOffer.badgeText);
   const [title, setTitle] = useState(initialOffer.title);
   const [highlightText, setHighlightText] = useState(
@@ -81,6 +93,7 @@ export function AdminOfferEditor({
     setCtaLabel(DEFAULT_HOMEPAGE_OFFER.ctaLabel);
     setCtaHref(DEFAULT_HOMEPAGE_OFFER.ctaHref);
     setAnnouncementText(DEFAULT_HOMEPAGE_OFFER.announcementText);
+    setHeroProductId("");
     setFeedback(null);
   }
 
@@ -99,6 +112,7 @@ export function AdminOfferEditor({
       ctaLabel,
       ctaHref,
       announcementText,
+      heroProductId: heroProductId || null,
     });
 
     setSaving(false);
@@ -272,6 +286,28 @@ export function AdminOfferEditor({
             Show Offer Banner on Homepage
           </label>
         </div>
+
+        <FormField
+          label="Most Featured Product (Homepage Hero Spotlight Card)"
+          htmlFor="offer-hero-product"
+          helperText="Featured right on the top Hero card with its photo, price, and View link. You can also toggle this quickly with the Crown icon in Admin → Products."
+        >
+          <select
+            id="offer-hero-product"
+            value={heroProductId}
+            onChange={(e) => setHeroProductId(e.target.value)}
+            className="font-bangla h-9 w-full rounded-lg border border-input bg-background px-3 text-sm"
+          >
+            <option value="">
+              Default Seasonal Harvest Illustration (No product pinned)
+            </option>
+            {activeProducts.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.nameBn} · {p.name} {p.sku ? `(${p.sku})` : ""}
+              </option>
+            ))}
+          </select>
+        </FormField>
 
         <FormField
           label="Top Announcement Bar Text"

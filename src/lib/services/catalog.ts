@@ -257,6 +257,18 @@ export async function getActiveCategories(): Promise<CatalogCategory[]> {
 }
 
 /**
+ * Finds a single active product card by UUID for Homepage Hero Spotlight.
+ */
+export async function getCatalogProductCardById(
+  productId: string | null | undefined,
+): Promise<ProductCardItem | null> {
+  if (!productId) return null;
+  const { products } = await getCachedCatalogSnapshot();
+  const match = products.find((p) => p.id === productId);
+  return match ? toProductCardItem(match) : null;
+}
+
+/**
  * Lightweight active product slugs + timestamps for sitemap generation.
  */
 export async function getActiveProductSitemapEntries(): Promise<

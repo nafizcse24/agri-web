@@ -1,11 +1,15 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { getAdminProducts } from "@/lib/services/admin";
+import { getAdminHomepageOffer } from "@/lib/actions/offer";
 import { AdminProductsTable } from "@/components/admin/admin-products-table";
 import { Button } from "@/components/ui/button";
 
 export default async function AdminProductsPage() {
-  const products = await getAdminProducts();
+  const [products, offerRes] = await Promise.all([
+    getAdminProducts(),
+    getAdminHomepageOffer(),
+  ]);
 
   return (
     <div className="space-y-6">
@@ -29,7 +33,10 @@ export default async function AdminProductsPage() {
         </Button>
       </div>
 
-      <AdminProductsTable products={products} />
+      <AdminProductsTable
+        products={products}
+        heroProductId={offerRes.offer.heroProductId ?? null}
+      />
     </div>
   );
 }

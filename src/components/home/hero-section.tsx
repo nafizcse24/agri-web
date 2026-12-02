@@ -1,14 +1,48 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, MapPin, ShieldCheck, Sparkles, Truck } from "lucide-react";
+import {
+  ArrowRight,
+  Crown,
+  MapPin,
+  Package,
+  ShieldCheck,
+  Sparkles,
+  Truck,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import type { ProductCardItem } from "@/components/products/product-card";
+import { formatBDT } from "@/lib/utils/currency";
+
+interface HeroSectionProps {
+  heroProduct?: ProductCardItem | null;
+}
 
 /**
  * Bright White & Dark Green hero section with Harvest Orange primary CTA
- * and botanical harvest centerpiece.
+ * and dynamic "Most Featured" Hero Spotlight card (falling back to botanical harvest art).
  */
-export function HeroSection() {
+export function HeroSection({ heroProduct = null }: HeroSectionProps) {
+  const hasDiscount =
+    heroProduct &&
+    typeof heroProduct.discountPricePoisha === "number" &&
+    heroProduct.discountPricePoisha < heroProduct.regularPricePoisha;
+
+  const activePrice = heroProduct
+    ? hasDiscount
+      ? heroProduct.discountPricePoisha!
+      : heroProduct.regularPricePoisha
+    : 0;
+
+  const discountPercent =
+    heroProduct && hasDiscount
+      ? Math.round(
+          ((heroProduct.regularPricePoisha - heroProduct.discountPricePoisha!) /
+            heroProduct.regularPricePoisha) *
+            100,
+        )
+      : 0;
+
   return (
     <section className="relative overflow-hidden border-b border-border bg-gradient-to-b from-white via-[#F6F9F6] to-[#EDF3EE]">
       <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-20">
@@ -28,9 +62,9 @@ export function HeroSection() {
               Discover Local Treasures Across Bangladesh
             </p>
             <p className="font-bangla max-w-xl text-base leading-relaxed text-muted-foreground">
-              যশোরের খেজুর গুড়, সুন্দরবনের খাঁটি মধু, ঘানি ভাঙা সরিষার তেল আর
-              গ্রামীণ কারুশিল্প—সবকিছু যাচাইকৃত উৎস থেকে নিরাপদ প্যাকেজিংয়ে
-              পৌঁছে যাবে দেশের যেকোনো প্রান্তে।
+              কুষ্টিয়ার GI তিলের খাজা, শনপাপড়ি, ঐতিহ্যবাহী গামছা, নকশি কাঁথা ও
+              খাঁটি কৃষি পণ্য—সবকিছু যাচাইকৃত উৎস থেকে নিরাপদ প্যাকেজিংয়ে পৌঁছে
+              যাবে দেশের যেকোনো প্রান্তে।
             </p>
           </div>
 
@@ -86,32 +120,106 @@ export function HeroSection() {
         </div>
 
         <div className="lg:col-span-6">
-          <div className="relative overflow-hidden rounded-3xl border border-border bg-white p-3 shadow-lg sm:p-4">
-            <div className="relative aspect-[640/520] w-full overflow-hidden rounded-2xl bg-secondary">
-              <Image
-                src="/images/brand/hero-harvest.svg"
-                alt="Shikor traditional food and agricultural harvest botanical illustration"
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover"
-              />
-            </div>
+          {heroProduct ? (
+            <Link
+              href={`/products/${heroProduct.slug}`}
+              className="group block overflow-hidden rounded-3xl border border-border bg-white p-3 shadow-lg transition-all hover:border-primary/40 hover:shadow-xl sm:p-4"
+            >
+              <div className="relative aspect-[640/520] w-full overflow-hidden rounded-2xl bg-secondary">
+                {heroProduct.imageUrl ? (
+                  <Image
+                    src={heroProduct.imageUrl}
+                    alt={heroProduct.imageAlt ?? heroProduct.name}
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    className="object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                ) : (
+                  <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-primary/70">
+                    <Package className="size-12" />
+                    <span className="font-bangla text-xs">
+                      {heroProduct.nameBn}
+                    </span>
+                  </div>
+                )}
 
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-primary/15 bg-forest-bg px-4 py-3 text-xs text-white">
-              <div>
-                <p className="font-bangla font-semibold text-white">
-                  মৌসুমি খাঁটি সংগ্রহ · Seasonal Harvest
-                </p>
-                <p className="text-white/75">
-                  Satkhira · Jashore · Dinajpur · Sylhet
-                </p>
+                <div className="absolute top-3 left-3 flex flex-wrap gap-2">
+                  <Badge variant="orange" className="gap-1.5 shadow-sm">
+                    <Crown className="size-3" />
+                    <span>Most Featured</span>
+                  </Badge>
+                </div>
+
+                {hasDiscount && discountPercent > 0 ? (
+                  <Badge
+                    variant="destructive"
+                    className="absolute top-3 right-3 tabular-nums shadow-sm"
+                  >
+                    -{discountPercent}% OFF
+                  </Badge>
+                ) : null}
               </div>
-              <Badge variant="destructive" className="tabular-nums">
-                100% Authentic
-              </Badge>
+
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/15 bg-forest-bg px-4 py-3 text-xs text-white">
+                <div className="min-w-0 flex-1">
+                  <p className="font-bangla truncate text-sm font-semibold text-white">
+                    {heroProduct.nameBn}
+                  </p>
+                  <p className="truncate text-white/75">
+                    {heroProduct.name}
+                    {heroProduct.originLocation
+                      ? ` · ${heroProduct.originLocation}`
+                      : ""}
+                  </p>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-2.5">
+                  <div className="text-right tabular-nums">
+                    <p className="text-sm font-bold text-[#FB923C]">
+                      {formatBDT(activePrice)}
+                    </p>
+                    {hasDiscount ? (
+                      <p className="text-[11px] text-white/60 line-through">
+                        {formatBDT(heroProduct.regularPricePoisha)}
+                      </p>
+                    ) : null}
+                  </div>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-harvest-orange px-3 py-1.5 font-semibold text-white transition-colors group-hover:bg-harvest-orange-hover">
+                    <span>View</span>
+                    <ArrowRight className="size-3.5" />
+                  </span>
+                </div>
+              </div>
+            </Link>
+          ) : (
+            <div className="relative overflow-hidden rounded-3xl border border-border bg-white p-3 shadow-lg sm:p-4">
+              <div className="relative aspect-[640/520] w-full overflow-hidden rounded-2xl bg-secondary">
+                <Image
+                  src="/images/brand/hero-harvest.svg"
+                  alt="Shikor traditional food and agricultural harvest botanical illustration"
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover"
+                />
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-primary/15 bg-forest-bg px-4 py-3 text-xs text-white">
+                <div>
+                  <p className="font-bangla font-semibold text-white">
+                    মৌসুমি খাঁটি সংগ্রহ · Seasonal Harvest
+                  </p>
+                  <p className="text-white/75">
+                    Kushtia · Jashore · Satkhira · Dinajpur
+                  </p>
+                </div>
+                <Badge variant="destructive" className="tabular-nums">
+                  100% Authentic
+                </Badge>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </section>
