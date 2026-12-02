@@ -18,7 +18,7 @@ export default async function StoreLayout({
   return (
     <CartProvider>
       <div className="flex min-h-screen flex-col bg-background text-foreground">
-        <AnnouncementBar />
+        <AnnouncementBar message={settings.announcementText} />
         <SiteHeader />
         <main className="flex-1">{children}</main>
         <SiteFooter />

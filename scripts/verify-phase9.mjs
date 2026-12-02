@@ -136,7 +136,7 @@ async function runRlsAndRpcChecks() {
   const { error: rpcAnonErr } = await anon.rpc("admin_update_order", {
     p_order_id: crypto.randomUUID(),
     p_order_status: "cancelled",
-    p_payment_status: "unpaid",
+    p_payment_status: "pending",
   });
   if (rpcAnonErr) {
     ok("Anon blocked from admin_update_order RPC", rpcAnonErr.message);
@@ -263,7 +263,7 @@ async function runRlsAndRpcChecks() {
     const { error: cancelErr } = await admin.rpc("admin_update_order", {
       p_order_id: order1.order_id,
       p_order_status: "cancelled",
-      p_payment_status: "unpaid",
+      p_payment_status: "pending",
       p_status_note: "Phase 9 verification cancel",
     });
 
@@ -386,6 +386,7 @@ async function runHttpAndHeaderChecks() {
       "/admin/products",
       "/admin/categories",
       "/admin/coupons",
+      "/admin/offers",
       "/admin/customers",
       "/admin/settings/store",
       "/admin/settings/delivery",

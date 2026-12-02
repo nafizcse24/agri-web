@@ -4,6 +4,7 @@ import {
   CatalogServiceError,
   getHomepageCatalogData,
 } from "@/lib/services/catalog";
+import { getPublicStoreSettings } from "@/lib/services/store-settings";
 import { HeroSection } from "@/components/home/hero-section";
 import { FeaturedCategoriesSection } from "@/components/home/featured-categories-section";
 import { ProductShowcaseSection } from "@/components/home/product-showcase-section";
@@ -21,6 +22,7 @@ async function HomepageDynamicCatalog() {
   let catalogData: Awaited<ReturnType<typeof getHomepageCatalogData>> | null =
     null;
   let errorMessage: string | null = null;
+  const storeSettings = await getPublicStoreSettings();
 
   try {
     catalogData = await getHomepageCatalogData();
@@ -62,7 +64,7 @@ async function HomepageDynamicCatalog() {
         products={bestSellingProducts}
       />
 
-      <PromotionalBanner />
+      <PromotionalBanner offer={storeSettings.homepageOffer} />
 
       <ProductShowcaseSection
         id="new-arrivals"

@@ -526,6 +526,8 @@ export interface Database {
           inside_dhaka_delivery_charge_poisha: number | null;
           outside_dhaka_delivery_charge_poisha: number | null;
           free_delivery_threshold_poisha: number | null;
+          announcement_text: string | null;
+          homepage_offer: Json | null;
           updated_at: string;
         };
         Insert: {
@@ -543,6 +545,8 @@ export interface Database {
           inside_dhaka_delivery_charge_poisha?: number | null;
           outside_dhaka_delivery_charge_poisha?: number | null;
           free_delivery_threshold_poisha?: number | null;
+          announcement_text?: string | null;
+          homepage_offer?: Json | null;
           updated_at?: string;
         };
         Update: {
@@ -560,6 +564,8 @@ export interface Database {
           inside_dhaka_delivery_charge_poisha?: number | null;
           outside_dhaka_delivery_charge_poisha?: number | null;
           free_delivery_threshold_poisha?: number | null;
+          announcement_text?: string | null;
+          homepage_offer?: Json | null;
           updated_at?: string;
         };
         Relationships: [];
