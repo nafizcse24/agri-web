@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 520" fill="none">
+  <defs>
+    <radialGradient id="heroGlow" cx="50%" cy="46%" r="54%">
+      <stop offset="0%" stop-color="#DCE8DD" stop-opacity="0.9" />
+      <stop offset="68%" stop-color="#EDF3ED" stop-opacity="0.5" />
+      <stop offset="100%" stop-color="#F7F9F6" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="honeyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FB923C" />
+      <stop offset="100%" stop-color="#C2410C" />
+    </linearGradient>
+    <linearGradient id="oilGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#B45309" />
+    </linearGradient>
+  </defs>
+
+  <rect width="640" height="520" rx="28" fill="#F2F6F1" />
+  <circle cx="320" cy="245" r="235" fill="url(#heroGlow)" />
+  <circle cx="320" cy="245" r="196" stroke="#14452F" stroke-opacity="0.14" stroke-dasharray="6 8" />
+  <circle cx="320" cy="245" r="150" stroke="#EA580C" stroke-opacity="0.16" />
+
+  <!-- Dark Green botanical leaves background -->
+  <path d="M126 365C110 278 148 188 228 142C206 232 178 308 126 365Z" fill="#14452F" fill-opacity="0.14" stroke="#14452F" stroke-opacity="0.45" stroke-width="1.6" />
+  <path d="M512 360C524 274 488 186 410 138C434 226 462 304 512 360Z" fill="#14452F" fill-opacity="0.14" stroke="#14452F" stroke-opacity="0.45" stroke-width="1.6" />
+  <path d="M158 345C174 282 192 222 214 166" stroke="#14452F" stroke-opacity="0.5" stroke-width="1.4" stroke-linecap="round" />
+  <path d="M482 342C466 280 448 220 426 164" stroke="#14452F" stroke-opacity="0.5" stroke-width="1.4" stroke-linecap="round" />
+
+  <!-- Paddy stalks left -->
+  <path d="M170 400C168 320 185 245 220 180" stroke="#14452F" stroke-width="2" stroke-linecap="round" />
+  <ellipse cx="204" cy="212" rx="6" ry="11" transform="rotate(-24 204 212)" fill="#EA580C" fill-opacity="0.85" />
+  <ellipse cx="194" cy="238" rx="6" ry="11" transform="rotate(-20 194 238)" fill="#EA580C" fill-opacity="0.85" />
+  <ellipse cx="216" cy="226" rx="6" ry="11" transform="rotate(20 216 226)" fill="#F59E0B" fill-opacity="0.85" />
+  <ellipse cx="207" cy="252" rx="6" ry="11" transform="rotate(18 207 252)" fill="#F59E0B" fill-opacity="0.85" />
+
+  <!-- Base tray / earthen pedestal -->
+  <ellipse cx="320" cy="404" rx="200" ry="26" fill="#D8E2DA" />
+  <ellipse cx="320" cy="396" rx="184" ry="20" fill="#14452F" />
+
+  <!-- Mustard Oil Bottle (Left) -->
+  <rect x="202" y="218" width="66" height="170" rx="18" fill="#FFFFFF" stroke="#14452F" stroke-width="2" />
+  <rect x="210" y="254" width="50" height="122" rx="12" fill="url(#oilGrad)" />
+  <rect x="223" y="182" width="24" height="40" rx="6" fill="#E6EFE7" stroke="#14452F" stroke-width="2" />
+  <rect x="219" y="170" width="32" height="14" rx="4" fill="#C81E1E" />
+  <rect x="216" y="285" width="38" height="46" rx="6" fill="#FFFFFF" stroke="#14452F" stroke-width="1.2" />
+  <circle cx="235" cy="308" r="7" fill="#EA580C" />
+
+  <!-- Central Raw Honey Jar -->
+  <rect x="268" y="220" width="108" height="176" rx="24" fill="#FFFFFF" stroke="#14452F" stroke-width="2.2" />
+  <rect x="276" y="246" width="92" height="140" rx="18" fill="url(#honeyGrad)" />
+  <rect x="282" y="196" width="80" height="24" rx="8" fill="#14452F" />
+  <rect x="288" y="188" width="68" height="10" rx="4" fill="#C81E1E" />
+  <rect x="286" y="274" width="72" height="72" rx="10" fill="#FFFFFF" stroke="#14452F" stroke-width="1.5" />
+  <path d="M322 288C316 294 313 300 313 306C313 311 317 315 322 315C327 315 331 311 331 306C331 300 328 294 322 288Z" fill="#EA580C" />
+  <path d="M300 327H344M307 335H337" stroke="#14452F" stroke-width="1.6" stroke-linecap="round" />
+
+  <!-- Patali Gur Clay Bowl (Right) -->
+  <path d="M388 318H486C484 364 460 392 437 392C414 392 390 364 388 318Z" fill="#14452F" />
+  <ellipse cx="437" cy="318" rx="49" ry="12" fill="#236446" />
+  <ellipse cx="437" cy="314" rx="34" ry="11" fill="#C2410C" />
+  <ellipse cx="437" cy="306" rx="28" ry="9" fill="#EA580C" />
+
+  <!-- Accents -->
+  <circle cx="164" cy="128" r="5" fill="#EA580C" fill-opacity="0.7" />
+  <circle cx="486" cy="124" r="4" fill="#C81E1E" fill-opacity="0.75" />
+  <circle cx="520" cy="214" r="3.5" fill="#14452F" fill-opacity="0.5" />
+</svg>

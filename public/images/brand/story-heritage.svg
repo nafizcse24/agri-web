@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 440" fill="none">
+  <rect width="560" height="440" rx="24" fill="#F2F6F1" />
+  <circle cx="410" cy="110" r="56" fill="#EA580C" fill-opacity="0.16" />
+  <circle cx="410" cy="110" r="38" fill="#EA580C" fill-opacity="0.28" />
+
+  <!-- Rolling Bengal green hills -->
+  <path d="M0 288C110 245 220 248 330 282C420 308 495 292 560 264V440H0V288Z" fill="#DCE8DD" />
+  <path d="M0 328C140 296 265 316 390 342C462 356 515 344 560 326V440H0V328Z" fill="#14452F" fill-opacity="0.82" />
+  <path d="M0 368C165 346 310 380 560 356V440H0V368Z" fill="#0F3423" />
+
+  <!-- Woven artisan basket -->
+  <path d="M190 280H350L334 358C331 372 319 382 305 382H235C221 382 209 372 206 358L190 280Z" fill="#EA580C" stroke="#14452F" stroke-width="2" />
+  <path d="M180 280H360" stroke="#14452F" stroke-width="3" stroke-linecap="round" />
+  <path d="M202 308H338M208 334H332M216 360H324" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2" />
+  <circle cx="242" cy="264" r="22" fill="#14452F" />
+  <circle cx="282" cy="256" r="24" fill="#F59E0B" />
+  <circle cx="316" cy="266" r="20" fill="#C81E1E" />
+
+  <!-- Botanical leaves -->
+  <path d="M96 366C92 260 112 162 174 96" stroke="#14452F" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M126 218C90 202 68 176 58 144C96 154 120 180 126 218Z" fill="#14452F" fill-opacity="0.8" />
+  <path d="M144 166C112 142 96 112 92 78C128 96 146 128 144 166Z" fill="#236446" />
+  <path d="M156 142C194 128 228 134 256 154C222 170 186 168 156 142Z" fill="#14452F" fill-opacity="0.7" />
+</svg>
