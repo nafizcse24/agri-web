@@ -1,0 +1,763 @@
+AGRICULTURAL & LOCAL PRODUCTS E-COMMERCE AI-DRIVEN DEVELOPMENT MASTER
+WORKFLOW Version: 1.0 Theme: Premium Dark Forest Green Business Model:
+Single-vendor, nationwide Bangladesh delivery Backend Platform: Supabase
+
+============================================================ 1. PROJECT
+OVERVIEW ============================================================
+
+Build a real, responsive, production-ready e-commerce website for
+selling products sourced from local areas and delivered throughout
+Bangladesh using courier services.
+
+PRODUCT TYPES - Traditional food - Agricultural products - Organic
+products - Local and regional specialties - Homemade products -
+Handicrafts - Unique and seasonal products - Other locally sourced
+products
+
+BUSINESS MODEL - Initially operate as a single-vendor store. - Admin
+collects products from local producers and suppliers. - Customers browse
+products and place orders through the website. - Orders are delivered
+nationwide through courier companies. - Initial payment method: Cash on
+Delivery (COD). - Courier booking and tracking details are entered
+manually by admin. - Future possibility: collaborate with other brands
+and companies. - Do not build multi-vendor functionality in Version 1. -
+Keep the architecture reasonably extensible for future collaboration.
+
+PROJECT GOAL Build a simple but professional e-commerce website that can
+be used for a real small business and later expanded into a larger
+platform.
+
+Do not add unnecessary complex features to Version 1.
+
+============================================================ 2.
+TECHNOLOGY STACK
+============================================================
+
+FRONTEND - Next.js (App Router) - TypeScript - Tailwind CSS -
+shadcn/ui - Lucide React icons
+
+BACKEND / PLATFORM - Supabase - Supabase PostgreSQL database - Supabase
+Authentication - Supabase Storage for product images - Supabase Row
+Level Security (RLS) - Supabase JavaScript client - Next.js Server
+Actions and/or Route Handlers for trusted server-side operations
+
+VALIDATION AND FORMS - Zod - React Hook Form
+
+OTHER - Recharts for admin dashboard charts, only where useful - Vercel
+for deployment - Git and GitHub for version control
+
+IMPORTANT SUPABASE RULES - Use Supabase as the backend platform. - Do
+NOT use Prisma. - Do NOT use Auth.js for authentication. - Use Supabase
+Auth for admin authentication. - Use Supabase PostgreSQL as the
+database. - Use Supabase Storage for product and category images. - Use
+Row Level Security policies for database protection. - Never expose the
+Supabase service_role key in browser/client code. - The Supabase
+anon/publishable key may be used in the browser only with correctly
+configured RLS. - Perform privileged operations only in trusted
+server-side code. - Keep secrets in environment variables. - Use SQL
+migrations or Supabase migration workflow to track schema changes. -
+Generate and use database types where practical.
+
+============================================================ 3. DESIGN
+DIRECTION ============================================================
+
+DESIGN STYLE Premium Dark Forest Green / Natural / Modern / Minimal /
+Trustworthy.
+
+COLOR PALETTE - Main background: #0B1712 - Surface: #12271D - Secondary
+surface: #1C3A2A - Primary green: #28543B - Accent sage: #A5C49B - Main
+text: #E9E5D5 - Muted text: #A7B3A8 - Border: subtle dark green
+
+DESIGN RULES - Use a consistent dark forest-green visual identity. - Use
+warm cream/off-white typography. - Use sage-green accents for
+highlights. - Use premium, high-quality product photography. - Keep
+layouts clean, readable, and spacious. - Use subtle borders and
+restrained shadows. - Use consistent spacing, typography, and border
+radius. - Use restrained hover effects and animations. - Avoid neon
+green, excessive gradients, and visual clutter. - Do not make the
+storefront look like a generic admin dashboard. - Ensure product images
+stand out against the dark theme. - Make every page mobile-first and
+responsive. - Use accessible contrast and visible focus states.
+
+DESIGN DIRECTION Combine a premium organic food brand aesthetic with
+subtle Bangladeshi local-product identity. The website should feel
+authentic, trustworthy, and premium without looking overly decorative.
+
+============================================================ 4. WEBSITE
+PAGE STRUCTURE
+============================================================
+
+CUSTOMER-FACING WEBSITE
+
+1.  Home
+2.  Shop / All Products
+3.  Product Category
+4.  Product Details
+5.  Search Results
+6.  Shopping Cart
+7.  Checkout
+8.  Order Confirmation
+9.  About Us
+10. Contact Us
+11. FAQ
+12. Shipping Policy
+13. Return and Refund Policy
+14. Privacy Policy
+15. Terms and Conditions
+
+ADMIN DASHBOARD
+
+1.  Admin Login
+2.  Dashboard Overview
+3.  Product Management
+4.  Add Product
+5.  Edit Product
+6.  Category Management
+7.  Order Management
+8.  Order Details
+9.  Customer List
+10. Coupon Management
+11. Delivery Settings
+12. Store Settings
+
+Protect every admin route and server-side admin operation.
+
+============================================================ 5. DATABASE
+PLAN ============================================================
+
+Use Supabase PostgreSQL.
+
+Suggested initial tables:
+
+1.  profiles
+    -   id (references auth.users)
+    -   full_name
+    -   phone
+    -   role (admin/customer if customer accounts are later enabled)
+    -   created_at
+    -   updated_at
+2.  categories
+    -   id
+    -   name
+    -   slug
+    -   description
+    -   image_url
+    -   is_active
+    -   sort_order
+    -   created_at
+    -   updated_at
+3.  products
+    -   id
+    -   category_id
+    -   name
+    -   slug
+    -   short_description
+    -   description
+    -   regular_price
+    -   discount_price (nullable)
+    -   stock_quantity
+    -   sku (optional)
+    -   unit_label (e.g. kg, gram, litre, piece, pack)
+    -   weight_or_size (optional)
+    -   origin_location (optional)
+    -   ingredients (optional)
+    -   shelf_life (optional)
+    -   expiry_information (optional)
+    -   storage_instructions (optional)
+    -   is_featured
+    -   is_active
+    -   created_at
+    -   updated_at
+4.  product_images
+    -   id
+    -   product_id
+    -   image_url
+    -   alt_text
+    -   sort_order
+    -   created_at
+5.  addresses (optional for guest checkout in initial version)
+    -   id
+    -   user_id (nullable if guest)
+    -   recipient_name
+    -   phone
+    -   division
+    -   district
+    -   upazila
+    -   full_address
+    -   created_at
+6.  orders
+    -   id
+    -   order_number (unique)
+    -   customer_name
+    -   customer_phone
+    -   division
+    -   district
+    -   upazila
+    -   delivery_address
+    -   customer_note
+    -   subtotal
+    -   discount_total
+    -   delivery_charge
+    -   grand_total
+    -   payment_method (COD initially)
+    -   payment_status
+    -   order_status
+    -   courier_name (nullable)
+    -   consignment_id (nullable)
+    -   tracking_url (nullable)
+    -   shipped_at (nullable)
+    -   delivered_at (nullable)
+    -   admin_note (nullable)
+    -   created_at
+    -   updated_at
+7.  order_items
+    -   id
+    -   order_id
+    -   product_id (nullable if product is later deleted)
+    -   product_name_snapshot
+    -   product_slug_snapshot (optional)
+    -   unit_price_snapshot
+    -   quantity
+    -   line_total
+    -   unit_label_snapshot
+    -   created_at
+8.  coupons
+    -   id
+    -   code (unique)
+    -   discount_type (percentage/fixed)
+    -   discount_value
+    -   minimum_order_amount
+    -   maximum_discount (nullable)
+    -   usage_limit (nullable)
+    -   used_count
+    -   starts_at
+    -   expires_at
+    -   is_active
+    -   created_at
+9.  store_settings
+    -   id
+    -   store_name
+    -   logo_url
+    -   contact_phone
+    -   contact_email
+    -   address
+    -   default_delivery_charge
+    -   inside_dhaka_delivery_charge (optional)
+    -   outside_dhaka_delivery_charge (optional)
+    -   free_delivery_threshold (nullable)
+    -   updated_at
+
+DATABASE DESIGN RULES - Use UUID primary keys where appropriate. - Use
+foreign keys and indexes. - Use unique constraints for product slugs,
+category slugs, order numbers, and coupon codes. - Store money as
+integer values in the smallest currency unit (poisha) OR use a carefully
+chosen fixed-precision numeric type consistently. Never use
+floating-point values for money. - Preserve product name and price
+snapshots in order_items. - Do not rely on client-submitted prices. -
+Calculate totals on the server using current trusted database prices. -
+Use database transactions or secure database functions/RPC for order
+creation and stock changes. - Prevent stock from becoming negative. -
+Make stock restoration idempotent when an order is cancelled. - Use
+timestamps consistently. - Add indexes for frequently searched fields. -
+Do not store unnecessary customer data.
+
+SUPABASE SECURITY - Enable RLS on all tables exposed through the
+Supabase API. - Public visitors may read only active categories and
+active products. - Only authorized admins may insert, update, or delete
+products and categories. - Customers/guests must not be able to read all
+customer orders. - Order creation must use a trusted server-side
+operation or carefully secured database function. - Only admins may view
+and manage all orders. - Never trust a role value supplied by a
+browser. - Protect admin role assignment from public users. - Create and
+document every RLS policy. - Test policies using both anonymous and
+authenticated sessions.
+
+============================================================ 6.
+DEVELOPMENT PHASES
+============================================================
+
+Work on one phase at a time. Do not start the next phase until the
+current phase is implemented, tested, and reviewed.
+
+  -------------------------------------------
+  PHASE 0 — PROJECT PLANNING AND FOUNDATION
+  -------------------------------------------
+
+GOAL Set up the project and agree on its architecture before building
+the pages.
+
+TASKS 1. Inspect the development environment. 2. Initialize Next.js with
+TypeScript and App Router. 3. Install Tailwind CSS and shadcn/ui. 4.
+Install and configure Supabase JavaScript client and SSR helpers
+appropriate for the current Supabase/Next.js setup. 5. Configure Zod and
+React Hook Form. 6. Configure Lucide React. 7. Create a clean folder
+structure. 8. Create environment variable examples. 9. Initialize Git.
+10. Create README.md. 11. Plan the database schema. 12. Plan
+authentication and RLS strategy. 13. Plan reusable components and
+application routes.
+
+SUGGESTED FOLDER STRUCTURE - app/ - (store)/ - admin/ - api/ (only if
+needed) - layout.tsx - globals.css - components/ - layout/ -
+navigation/ - products/ - cart/ - checkout/ - admin/ - ui/ - lib/ -
+supabase/ - validations/ - utils/ - services/ - hooks/ - types/ -
+public/ - supabase/ - migrations/ - seed.sql (if used) - docs/
+
+Do not create unnecessary folders or abstractions. Adjust this structure
+when justified by the implementation.
+
+DELIVERABLES - Working Next.js starter project. - Supabase connection
+configuration. - .env.example. - Folder structure. - Architecture
+notes. - Database plan. - README setup instructions.
+
+Do not build all website pages in this phase.
+
+  -------------------------------------------
+  PHASE 1 — DESIGN SYSTEM AND UI FOUNDATION
+  -------------------------------------------
+
+GOAL Create the reusable visual system.
+
+TASKS 1. Configure global color tokens. 2. Configure typography. 3.
+Configure responsive breakpoints. 4. Create reusable buttons. 5. Create
+reusable inputs and selects. 6. Create product cards. 7. Create category
+cards. 8. Create badges. 9. Create modal and dropdown patterns. 10.
+Create loading skeletons. 11. Create empty states. 12. Create error
+states. 13. Create responsive header and footer foundations.
+
+Use the approved dark forest-green palette.
+
+Create a temporary component showcase page to review all components.
+
+Do not build the complete storefront yet.
+
+DELIVERABLES - Global design tokens. - Reusable component library. -
+Responsive component showcase. - Consistent visual styling.
+
+  --------------------
+  PHASE 2 — HOMEPAGE
+  --------------------
+
+GOAL Build the complete customer-facing homepage using reusable
+components.
+
+SECTIONS 1. Announcement bar. 2. Responsive navbar. 3. Hero section with
+product/lifestyle image. 4. Shop Now CTA. 5. Featured categories. 6.
+Best-selling products. 7. New arrivals. 8. Promotional banner. 9.
+Brand/local-product story. 10. Why choose us. 11. Customer testimonials
+(only use clearly identified demo content during development). 12.
+Newsletter section (do not pretend to subscribe unless backend is
+implemented). 13. Footer.
+
+NAVBAR - Brand logo. - Home. - Shop. - Categories. - About. - Contact. -
+Search. - Cart icon and item count. - Mobile navigation.
+
+Use temporary mock data only for visual development. Clearly separate
+mock data from production data.
+
+DELIVERABLES - Complete responsive homepage. - Reusable homepage
+sections. - Working navigation links. - Consistent dark green theme.
+
+  -----------------------------------------------
+  PHASE 3 — PRODUCT CATALOG AND PRODUCT DETAILS
+  -----------------------------------------------
+
+GOAL Build the shopping and product discovery experience.
+
+SHOP PAGE - Product grid. - Product image. - Product name. - Price. -
+Discount price where applicable. - Stock availability. - Category
+filter. - Price filter. - Search. - Sort by newest. - Sort by price. -
+Pagination or load more.
+
+CATEGORIES - Traditional Food. - Agricultural Products. - Organic
+Products. - Local Specialties. - Handicrafts. - Homemade Products. -
+Other Unique Products.
+
+PRODUCT DETAILS - Product image gallery. - Product name. - Price and
+discount. - Description. - Weight/size/unit. - Stock availability. -
+Product origin. - Ingredients where applicable. - Shelf-life and expiry
+information where applicable. - Storage instructions where applicable. -
+Quantity selector. - Add to Cart. - Related products.
+
+Use SEO-friendly product slugs.
+
+At this phase, use mock data only if the database is not ready. Keep
+data access isolated so it can be replaced by Supabase queries.
+
+DELIVERABLES - Shop page. - Category pages. - Product detail page. -
+Search and filters. - Responsive product experience.
+
+  -----------------------------------------------------
+  PHASE 4 — SUPABASE DATABASE AND BACKEND INTEGRATION
+  -----------------------------------------------------
+
+GOAL Connect the application to the real Supabase backend.
+
+TASKS 1. Configure Supabase project connection. 2. Create SQL
+migrations. 3. Create the planned tables. 4. Add indexes and
+constraints. 5. Enable RLS. 6. Create and test RLS policies. 7.
+Configure Supabase Storage buckets. 8. Create storage policies for
+product images. 9. Generate TypeScript database types. 10. Implement
+server-side data access. 11. Implement product and category services.
+12. Implement product search and pagination. 13. Add Zod validation. 14.
+Implement safe error handling. 15. Seed sample categories and products
+for development.
+
+STORAGE - Use a product-images bucket. - Use a category-images bucket if
+needed. - Validate file type and size. - Generate safe file paths. -
+Allow public reading only for intended public product images. - Restrict
+uploads and deletion to authorized admins.
+
+IMPORTANT - Do not expose service_role credentials to client code. - Do
+not rely on UI hiding as authorization. - RLS must enforce database
+access. - Use trusted server-side code for privileged operations. -
+Avoid duplicate or inconsistent data access logic.
+
+DELIVERABLES - Working Supabase database. - SQL migrations. - RLS
+policies. - Storage setup. - Real product/category data integration. -
+Database types and documentation.
+
+  ----------------------------------------------
+  PHASE 5 — ADMIN AUTHENTICATION AND DASHBOARD
+  ----------------------------------------------
+
+GOAL Create a secure admin control panel.
+
+AUTHENTICATION - Use Supabase Auth. - Admin login page. - Secure session
+handling using the recommended current Supabase SSR pattern. - Protect
+admin pages on the server. - Protect privileged server actions and API
+routes. - No public admin registration. - Create the first admin
+securely through a controlled setup process. - Never trust a role sent
+from the browser.
+
+DASHBOARD OVERVIEW - Total products. - Active products. - Total
+orders. - Pending orders. - Delivered orders. - Total sales/revenue. -
+Low-stock products. - Recent orders. - Simple sales chart if useful.
+
+PRODUCT MANAGEMENT - Add product. - Edit product. - Delete/archive
+product. - Upload multiple images. - Set category. - Set regular
+price. - Set discount price. - Set stock quantity. - Set unit/weight. -
+Set origin. - Set food-specific details. - Set featured status. -
+Activate/deactivate product.
+
+CATEGORY MANAGEMENT - Add category. - Edit category. - Delete category
+when safe. - Upload category image. - Set display order. -
+Activate/deactivate category.
+
+CUSTOMER MANAGEMENT - View customer details from orders. - Search by
+name or phone. - View customer order history. - Do not expose customer
+data publicly.
+
+SETTINGS - Store name and contact information. - Delivery charges. -
+Free delivery threshold if used. - Social links.
+
+DELIVERABLES - Secure admin login. - Protected dashboard. - Product
+CRUD. - Category CRUD. - Basic inventory management. - Store settings.
+
+  -----------------------------
+  PHASE 6 — CART AND CHECKOUT
+  -----------------------------
+
+GOAL Allow customers to place real orders.
+
+CART - Add product. - Remove product. - Update quantity. - Clear cart. -
+Display subtotal. - Display discounts. - Display delivery charge. -
+Display grand total. - Persist cart across refreshes using an
+appropriate client-side persistence strategy. - Revalidate product
+availability and price during checkout.
+
+GUEST CHECKOUT Do not require customer registration in Version 1.
+
+CHECKOUT FIELDS - Customer name. - Phone number. - Division. -
+District. - Upazila. - Full delivery address. - Optional customer note.
+
+PAYMENT - Cash on Delivery only for Version 1. - Keep payment
+architecture ready for later online payment integration. - Do not show
+fake online payment options.
+
+ORDER CREATION 1. Validate checkout data. 2. Fetch trusted product
+prices and stock from Supabase. 3. Recalculate totals on the server. 4.
+Validate coupon if enabled. 5. Calculate delivery charge using
+server-side settings. 6. Create order and order items safely. 7. Update
+inventory atomically. 8. Generate a unique order number. 9. Return a
+safe order confirmation result. 10. Prevent duplicate order submissions.
+
+Use a secure database function/RPC or another transaction-safe approach
+for order creation and stock updates. Do not implement multi-step stock
+updates that can leave partial data if one step fails.
+
+DELIVERABLES - Working cart. - Guest checkout. - COD order placement. -
+Order confirmation page. - Correct server-side totals. - Safe stock
+handling.
+
+  ----------------------------------------
+  PHASE 7 — ORDER AND COURIER MANAGEMENT
+  ----------------------------------------
+
+GOAL Allow admin to manage orders from placement to delivery.
+
+ORDER LIST - View all orders. - Search by order number. - Search by
+customer phone. - Filter by order status. - Filter by date. - View order
+total. - View customer details.
+
+ORDER DETAILS - Order number. - Customer information. - Delivery
+address. - Products and quantities. - Price snapshots. - Payment
+method/status. - Order status. - Admin note. - Courier details.
+
+ORDER STATUSES - Pending. - Confirmed. - Processing. - Shipped. -
+Delivered. - Cancelled. - Returned.
+
+COURIER MANAGEMENT Manual courier entry for Version 1: - Courier
+company. - Consignment/tracking ID. - Tracking URL, if available. -
+Shipping date. - Delivery charge. - Courier notes.
+
+Admin can update order status and shipment information.
+
+CUSTOMER CONFIRMATION Show: - Order number. - Order summary. - Delivery
+address. - Payment method. - Total amount. - Current order status.
+
+STOCK RULES - Ensure cancellation restores stock only once. - Prevent
+duplicate stock restoration. - Record status changes where practical. -
+Validate allowed status transitions.
+
+Do not integrate courier APIs in Version 1.
+
+DELIVERABLES - Functional order management. - Manual courier
+management. - Order status updates. - Customer order confirmation.
+
+  -----------------------------------------
+  PHASE 8 — ADDITIONAL ESSENTIAL FEATURES
+  -----------------------------------------
+
+Implement only useful small e-commerce features.
+
+FEATURES 1. Coupon/discount management. 2. Product reviews and ratings,
+if customer verification is implemented. 3. About Us page. 4. Contact Us
+page. 5. FAQ page. 6. Privacy Policy page. 7. Terms and Conditions page.
+8. Shipping Policy. 9. Return and Refund Policy. 10. WhatsApp contact
+link. 11. Social media links. 12. Basic SEO metadata. 13. Open Graph
+metadata. 14. Sitemap and robots configuration.
+
+COUPON RULES - Fixed discount. - Percentage discount. - Minimum order
+amount. - Maximum discount where applicable. - Start and expiry dates. -
+Active/inactive status. - Usage limit if needed.
+
+Do not build loyalty points, AI recommendations, vendor dashboards, or
+complex marketing automation in Version 1.
+
+DELIVERABLES - Essential content pages. - Coupon functionality if
+included. - Contact functionality. - SEO foundations.
+
+  ----------------------------------------------
+  PHASE 9 — TESTING, SECURITY AND OPTIMIZATION
+  ----------------------------------------------
+
+GOAL Audit the complete application before production.
+
+FUNCTIONAL TESTS - Homepage navigation. - Product listing. - Product
+details. - Search. - Filters. - Cart. - Quantity updates. - Checkout
+validation. - Order creation. - Duplicate submission prevention. - Stock
+updates. - Admin login. - Admin authorization. - Product CRUD. -
+Category CRUD. - Order management. - Courier details. - Coupon
+validation.
+
+SECURITY TESTS - Anonymous user cannot access admin pages. - Non-admin
+user cannot perform admin actions. - RLS policies prevent unauthorized
+database access. - service_role key is never exposed. - Client cannot
+manipulate product prices. - Client cannot set arbitrary order totals. -
+Input validation is applied. - File upload type and size are checked. -
+No secrets are committed to Git. - Customer order data is not publicly
+readable. - Rate limiting or abuse protection is applied to sensitive
+public operations where appropriate.
+
+PERFORMANCE - Optimize product images. - Use Next.js image optimization
+appropriately. - Reduce unnecessary client components. - Avoid repeated
+database requests. - Add loading states. - Add empty and error states. -
+Review caching and revalidation. - Check Core Web Vitals.
+
+RESPONSIVE TESTING - Small mobile. - Large mobile. - Tablet. - Laptop. -
+Desktop.
+
+DELIVERABLES - Test report. - Security review. - Fixed
+critical/high-priority bugs. - Performance improvements. - Known
+limitations list.
+
+  ---------------------------------------------
+  PHASE 10 — DEPLOYMENT AND PRODUCTION LAUNCH
+  ---------------------------------------------
+
+GOAL Deploy the application safely.
+
+TASKS 1. Prepare production environment. 2. Deploy Next.js to Vercel. 3.
+Configure production Supabase project. 4. Apply database migrations. 5.
+Configure Storage buckets and policies. 6. Configure environment
+variables in Vercel. 7. Configure custom domain. 8. Verify HTTPS. 9.
+Create the initial admin securely. 10. Verify production database
+connection. 11. Verify product image uploads. 12. Test checkout and
+order creation. 13. Test admin login. 14. Test inventory updates. 15.
+Configure database backups/appropriate recovery plan. 16. Configure
+error monitoring if available. 17. Verify SEO metadata and sitemap.
+
+Never copy development secrets into public repositories.
+
+DELIVERABLES - Live production website. - Deployment guide. -
+Environment variable checklist. - Admin setup guide. - Production
+smoke-test report.
+
+  ----------------------------------------
+  PHASE 11 — PORTFOLIO AND DOCUMENTATION
+  ----------------------------------------
+
+GOAL Prepare the completed project for professional portfolio
+presentation.
+
+DOCUMENTATION - Project overview. - Business problem. - Feature list. -
+Technology stack. - Architecture diagram. - Database ER diagram. -
+Supabase RLS overview. - Installation guide. - Environment variable
+guide. - Deployment guide. - Screenshots. - Known limitations. - Future
+roadmap.
+
+PORTFOLIO MATERIAL - Desktop homepage screenshot. - Mobile homepage
+screenshot. - Shop page screenshot. - Product detail screenshot. -
+Cart/checkout screenshot. - Admin dashboard screenshot. - Product
+management screenshot. - Order management screenshot. - Short project
+description. - Technical challenges and solutions.
+
+FUTURE FEATURES TO DOCUMENT, NOT IMPLEMENT - Brand collaboration. -
+Supplier management. - Multi-vendor marketplace. - Online payments
+(bKash/Nagad/gateway). - Courier API integration. - Customer accounts
+and order history. - Advanced analytics. - AI product recommendations.
+
+Keep Version 1 simple and stable.
+
+============================================================ 7. MASTER
+INSTRUCTIONS FOR THE AI CODING AGENT
+============================================================
+
+You are the lead full-stack engineer responsible for this project.
+
+Your task is to build a real, functional, maintainable e-commerce
+application.
+
+PROJECT IDENTITY A Bangladesh-based single-vendor e-commerce store
+selling traditional food, agricultural products, organic products, local
+specialties, handicrafts, homemade products, and unique regional items
+nationwide.
+
+DESIGN IDENTITY Premium Dark Forest Green.
+
+MANDATORY TECHNOLOGY - Next.js App Router - TypeScript - Tailwind CSS -
+shadcn/ui - Supabase PostgreSQL - Supabase Auth - Supabase Storage -
+Supabase RLS - Zod - React Hook Form
+
+DO NOT USE - Prisma - Auth.js - A separate database that duplicates
+Supabase - Fake production functionality - Hardcoded secrets -
+Unnecessary dependencies
+
+DEVELOPMENT RULES 1. Inspect the existing project before changing code.
+2. Understand the existing architecture. 3. Do not rewrite working code
+unnecessarily. 4. Do not delete existing features without permission. 5.
+Work only on the requested phase. 6. Do not skip phases. 7. Do not
+introduce unrelated features. 8. Use real Supabase data when backend
+integration is required. 9. Keep UI components reusable. 10. Keep
+business logic organized. 11. Validate all inputs. 12. Handle errors
+properly. 13. Make all pages responsive. 14. Follow the established
+design system. 15. Protect all admin operations server-side. 16. Use RLS
+for database authorization. 17. Never expose the Supabase service_role
+key. 18. Do not claim a feature is complete without testing it. 19. Ask
+before making major architectural changes. 20. Keep the initial release
+simple.
+
+PHASE EXECUTION WORKFLOW
+
+STEP 1 — Inspect Inspect the current repository and identify what
+already exists.
+
+STEP 2 — Plan Write a concise implementation plan for the requested
+phase.
+
+STEP 3 — Implement Implement only the requested phase. Reuse existing
+components and patterns.
+
+STEP 4 — Verify Run relevant commands: - TypeScript checks. - ESLint. -
+Unit/integration tests where configured. - Build check when appropriate.
+
+STEP 5 — Fix Fix errors caused by the implementation before reporting
+completion.
+
+STEP 6 — Report Provide: - Completed features. - Files created. - Files
+modified. - Database migrations or policy changes. - Tests performed. -
+Errors fixed. - Known limitations. - Manual setup still required. - Next
+phase prerequisites.
+
+STEP 7 — Stop Do not automatically start the next phase. Wait for
+approval.
+
+IMPORTANT If a required Supabase credential, project URL, database
+configuration, or external service account is missing, explain exactly
+what is needed. Do not invent credentials or pretend the integration
+works.
+
+============================================================ 8. HOW TO
+USE THIS WORKFLOW
+============================================================
+
+1.  Create a GitHub repository.
+2.  Open the repository in your AI coding agent (Antigravity, Cursor, or
+    another coding agent).
+3.  Give the AI the complete project overview, technology stack, design
+    direction, and Master Instructions.
+4.  Ask it to execute Phase 0 only.
+5.  Review the architecture and setup.
+6.  Configure your Supabase project and environment variables.
+7.  Execute Phase 1.
+8.  Test the design in the browser.
+9.  Continue one phase at a time.
+10. After each completed phase, review the code and test the
+    functionality.
+11. Commit working changes to Git.
+12. Continue until deployment.
+
+SUGGESTED GIT COMMIT STYLE - phase-0: project foundation - phase-1:
+design system - phase-2: homepage - phase-3: product catalog - phase-4:
+supabase backend - phase-5: admin dashboard - phase-6: cart and
+checkout - phase-7: order and courier management - phase-8: additional
+features - phase-9: testing and optimization - phase-10: production
+deployment - phase-11: portfolio documentation
+
+============================================================ 9. VERSION
+1 SCOPE — FINAL CHECKLIST
+============================================================
+
+MUST HAVE [ ] Premium dark green responsive storefront [ ] Homepage [ ]
+Product listing [ ] Product categories [ ] Product details [ ] Search
+and basic filters [ ] Shopping cart [ ] Guest checkout [ ] Cash on
+Delivery [ ] Supabase database integration [ ] Supabase Auth for admin [
+] Secure admin dashboard [ ] Product CRUD [ ] Category CRUD [ ] Product
+image uploads [ ] Basic stock management [ ] Order management [ ] Manual
+courier details [ ] Order status updates [ ] About and Contact pages [ ]
+Shipping and return policies [ ] Basic SEO [ ] Security and responsive
+testing [ ] Production deployment
+
+NOT REQUIRED IN VERSION 1 [ ] Multi-vendor marketplace [ ] Supplier
+portal [ ] Customer account system (guest checkout is enough initially)
+[ ] Online payment gateway [ ] Automatic courier booking [ ] AI features
+[ ] Weather features [ ] Crop disease detection [ ] Loyalty points [ ]
+Advanced analytics [ ] Complex marketing automation
+
+============================================================ 10. FINAL
+PRODUCT PRINCIPLE
+============================================================
+
+Build a simple, polished, reliable e-commerce business website first.
+
+Prioritize: 1. Trustworthy product presentation. 2. Smooth mobile
+shopping experience. 3. Simple checkout. 4. Accurate order and inventory
+management. 5. Secure and usable admin dashboard. 6. Reliable nationwide
+courier workflow. 7. Maintainable code and clear documentation.
+
+Do not confuse a large feature list with a good product.
+
+Version 1 should be small enough to build and maintain, but complete
+enough to operate a real business.
+
+END OF MASTER WORKFLOW
