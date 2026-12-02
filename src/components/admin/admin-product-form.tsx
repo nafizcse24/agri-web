@@ -16,6 +16,7 @@ import {
   deleteProductImageAction,
   updateProductAction,
 } from "@/lib/actions/admin";
+import { uploadAdminImagesDirectly } from "@/lib/supabase/upload-client";
 import type { AdminCategoryRow, AdminProductRow } from "@/lib/services/admin";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -109,11 +110,20 @@ export function AdminProductForm({
   const isBestSeller = watch("isBestSeller");
   const isActive = watch("isActive");
 
+  function isAllowedImageFile(f: File): boolean {
+    const t = f.type.toLowerCase();
+    if (["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(t)) {
+      return true;
+    }
+    const ext = f.name.split(".").pop()?.toLowerCase();
+    return ext === "jpg" || ext === "jpeg" || ext === "png" || ext === "webp";
+  }
+
   function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files ?? []);
     const valid: File[] = [];
     for (const f of files) {
-      if (!["image/jpeg", "image/png", "image/webp"].includes(f.type)) {
+      if (!isAllowedImageFile(f)) {
         setStatusMessage({
           type: "error",
           text: `${f.name}: Only JPEG, PNG, or WEBP images are allowed.`,
@@ -146,6 +156,22 @@ export function AdminProductForm({
 
   async function onSubmit(values: ProductFormValues) {
     setStatusMessage(null);
+    let uploadedUrls: string[] = [];
+
+    if (selectedFiles.length > 0) {
+      const uploadRes = await uploadAdminImagesDirectly({
+        bucket: "product-images",
+        folder: values.slug || "product",
+        files: selectedFiles,
+      });
+
+      if (!uploadRes.ok) {
+        setStatusMessage({ type: "error", text: uploadRes.message });
+        return;
+      }
+      uploadedUrls = uploadRes.publicUrls;
+    }
+
     const fd = new FormData();
     fd.set("categoryId", values.categoryId);
     fd.set("name", values.name);
@@ -172,9 +198,8 @@ export function AdminProductForm({
     fd.set("isFeatured", String(values.isFeatured));
     fd.set("isBestSeller", String(values.isBestSeller));
     fd.set("isActive", String(values.isActive));
-
-    for (const file of selectedFiles) {
-      fd.append("images", file);
+    if (uploadedUrls.length > 0) {
+      fd.set("uploadedImageUrls", JSON.stringify(uploadedUrls));
     }
 
     if (mode === "create") {
@@ -191,14 +216,24 @@ export function AdminProductForm({
         setStatusMessage({ type: "error", text: res.message });
         return;
       }
+      if (res.data?.uploadedImages?.length) {
+        setExistingImages((prev) => [...prev, ...res.data!.uploadedImages]);
+      }
       setSelectedFiles([]);
       setStatusMessage({ type: "success", text: res.message });
       router.refresh();
     }
   }
 
+  function onInvalid() {
+    setStatusMessage({
+      type: "error",
+      text: "Please check highlighted required fields above before saving.",
+    });
+  }
+
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+    <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="space-y-8">
       {statusMessage ? (
         <div
           role="status"

@@ -8,6 +8,7 @@ import { requireAdminAction } from "@/lib/supabase/auth";
 import { bdtToPoisha } from "@/lib/utils/currency";
 import {
   deleteAdminStorageImage,
+  isTrustedBucketPublicUrl,
   uploadAdminStorageImage,
 } from "@/lib/services/storage";
 import {
@@ -30,6 +31,23 @@ function extractStoragePath(
   const idx = publicUrl.indexOf(marker);
   if (idx === -1) return null;
   return publicUrl.slice(idx + marker.length);
+}
+
+function parseTrustedUploadedUrls(
+  rawJson: FormDataEntryValue | null,
+  bucket: "product-images" | "category-images",
+): string[] {
+  if (typeof rawJson !== "string" || !rawJson.trim()) return [];
+  try {
+    const parsed = JSON.parse(rawJson);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (item): item is string =>
+        typeof item === "string" && isTrustedBucketPublicUrl(item, bucket),
+    );
+  } catch {
+    return [];
+  }
 }
 
 function revalidateStoreAndAdmin() {
@@ -131,20 +149,29 @@ export async function createProductAction(
       };
     }
 
+    const directUrls = parseTrustedUploadedUrls(
+      formData.get("uploadedImageUrls"),
+      "product-images",
+    );
+
     const files = formData
       .getAll("images")
       .filter((entry): entry is File => entry instanceof File && entry.size > 0);
 
-    for (let i = 0; i < files.length; i += 1) {
+    const allImageUrls = [...directUrls];
+    for (const file of files) {
       const uploaded = await uploadAdminStorageImage({
         bucket: "product-images",
         folder: v.slug,
-        file: files[i],
+        file,
       });
+      allImageUrls.push(uploaded.publicUrl);
+    }
 
+    for (let i = 0; i < allImageUrls.length; i += 1) {
       const { error: imgErr } = await supabase.from("product_images").insert({
         product_id: created.id,
-        image_url: uploaded.publicUrl,
+        image_url: allImageUrls[i],
         alt_text: v.name,
         sort_order: i + 1,
       });
@@ -177,7 +204,16 @@ export async function createProductAction(
 export async function updateProductAction(
   productId: string,
   formData: FormData,
-): Promise<ActionResult> {
+): Promise<
+  ActionResult<{
+    uploadedImages: Array<{
+      id: string;
+      imageUrl: string;
+      altText: string;
+      sortOrder: number;
+    }>;
+  }>
+> {
   try {
     await requireAdminAction();
     const supabase = await createSupabaseServerClient();
@@ -248,11 +284,23 @@ export async function updateProductAction(
       return { ok: false, message: updateError.message };
     }
 
+    const directUrls = parseTrustedUploadedUrls(
+      formData.get("uploadedImageUrls"),
+      "product-images",
+    );
+
     const files = formData
       .getAll("images")
       .filter((entry): entry is File => entry instanceof File && entry.size > 0);
 
-    if (files.length > 0) {
+    const insertedImages: Array<{
+      id: string;
+      imageUrl: string;
+      altText: string;
+      sortOrder: number;
+    }> = [];
+
+    if (directUrls.length > 0 || files.length > 0) {
       const { data: existingImgs } = await supabase
         .from("product_images")
         .select("sort_order")
@@ -262,18 +310,40 @@ export async function updateProductAction(
 
       let nextSort = (existingImgs?.[0]?.sort_order ?? 0) + 1;
 
+      const urlsToInsert = [...directUrls];
       for (const file of files) {
         const uploaded = await uploadAdminStorageImage({
           bucket: "product-images",
           folder: v.slug,
           file,
         });
+        urlsToInsert.push(uploaded.publicUrl);
+      }
 
-        await supabase.from("product_images").insert({
-          product_id: productId,
-          image_url: uploaded.publicUrl,
-          alt_text: v.name,
-          sort_order: nextSort,
+      for (const imageUrl of urlsToInsert) {
+        const { data: inserted, error: imgErr } = await supabase
+          .from("product_images")
+          .insert({
+            product_id: productId,
+            image_url: imageUrl,
+            alt_text: v.name,
+            sort_order: nextSort,
+          })
+          .select("id, image_url, alt_text, sort_order")
+          .single();
+
+        if (imgErr || !inserted) {
+          return {
+            ok: false,
+            message: `Product details saved, but image attach failed: ${imgErr?.message ?? "unknown error"}`,
+          };
+        }
+
+        insertedImages.push({
+          id: inserted.id,
+          imageUrl: inserted.image_url,
+          altText: inserted.alt_text ?? v.name,
+          sortOrder: inserted.sort_order,
         });
         nextSort += 1;
       }
@@ -283,7 +353,11 @@ export async function updateProductAction(
     revalidatePath(`/products/${v.slug}`);
     revalidatePath(`/admin/products/${productId}/edit`);
 
-    return { ok: true, message: "Product updated successfully." };
+    return {
+      ok: true,
+      message: "Product updated successfully.",
+      data: { uploadedImages: insertedImages },
+    };
   } catch (error) {
     return {
       ok: false,
@@ -468,14 +542,22 @@ export async function upsertCategoryAction(
     const v = parsed.data;
     let imageUrl: string | undefined;
 
-    const imageFile = formData.get("image");
-    if (imageFile instanceof File && imageFile.size > 0) {
-      const uploaded = await uploadAdminStorageImage({
-        bucket: "category-images",
-        folder: v.slug,
-        file: imageFile,
-      });
-      imageUrl = uploaded.publicUrl;
+    const directUrls = parseTrustedUploadedUrls(
+      formData.get("uploadedImageUrls"),
+      "category-images",
+    );
+    if (directUrls[0]) {
+      imageUrl = directUrls[0];
+    } else {
+      const imageFile = formData.get("image");
+      if (imageFile instanceof File && imageFile.size > 0) {
+        const uploaded = await uploadAdminStorageImage({
+          bucket: "category-images",
+          folder: v.slug,
+          file: imageFile,
+        });
+        imageUrl = uploaded.publicUrl;
+      }
     }
 
     if (categoryId) {

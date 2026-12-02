@@ -1,6 +1,6 @@
 import { createBrowserClient } from "@supabase/ssr";
 import type { Database } from "@/types/database";
-import { getSupabasePublicEnv } from "@/lib/validations/env";
+import { getSupabasePublicEnv } from "@/lib/validations/public-env";
 
 /**
  * Creates a Supabase client for Client Components.

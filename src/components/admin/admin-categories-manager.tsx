@@ -18,6 +18,7 @@ import {
   toggleCategoryActiveAction,
   upsertCategoryAction,
 } from "@/lib/actions/admin";
+import { uploadAdminImagesDirectly } from "@/lib/supabase/upload-client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -105,8 +106,20 @@ export function AdminCategoriesManager({
     fd.set("description", description);
     fd.set("sortOrder", sortOrder);
     fd.set("isActive", String(isActive));
+
     if (imageFile) {
-      fd.set("image", imageFile);
+      const uploadRes = await uploadAdminImagesDirectly({
+        bucket: "category-images",
+        folder: slug || "category",
+        files: [imageFile],
+      });
+
+      if (!uploadRes.ok) {
+        setSaving(false);
+        setFeedback({ type: "error", text: uploadRes.message });
+        return;
+      }
+      fd.set("uploadedImageUrls", JSON.stringify(uploadRes.publicUrls));
     }
 
     const res = await upsertCategoryAction(editingCategory?.id ?? null, fd);

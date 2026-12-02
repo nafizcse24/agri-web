@@ -1,5 +1,6 @@
 import { randomUUID } from "crypto";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getSupabasePublicEnv } from "@/lib/validations/env";
 import {
   ALLOWED_IMAGE_MIME_TYPES,
   MAX_IMAGE_SIZE_BYTES,
@@ -7,6 +8,19 @@ import {
 } from "@/lib/validations/catalog";
 
 export type StorageBucketName = "product-images" | "category-images";
+
+/**
+ * Verifies a submitted public URL belongs strictly to this project's Supabase Storage bucket.
+ */
+export function isTrustedBucketPublicUrl(
+  url: string,
+  bucket: StorageBucketName,
+): boolean {
+  const { NEXT_PUBLIC_SUPABASE_URL } = getSupabasePublicEnv();
+  const base = NEXT_PUBLIC_SUPABASE_URL.replace(/\/$/, "");
+  const expectedPrefix = `${base}/storage/v1/object/public/${bucket}/`;
+  return url.startsWith(expectedPrefix) && !url.includes("..");
+}
 
 const MIME_TO_EXT: Record<(typeof ALLOWED_IMAGE_MIME_TYPES)[number], string> = {
   "image/jpeg": "jpg",
@@ -77,10 +91,11 @@ export async function uploadAdminStorageImage(params: {
 
   const supabase = await createSupabaseServerClient();
   const objectPath = buildSafeImagePath(params.folder, validation.data.type);
+  const buffer = Buffer.from(await params.file.arrayBuffer());
 
   const { error: uploadError } = await supabase.storage
     .from(params.bucket)
-    .upload(objectPath, params.file, {
+    .upload(objectPath, buffer, {
       contentType: validation.data.type,
       cacheControl: "3600",
       upsert: false,
