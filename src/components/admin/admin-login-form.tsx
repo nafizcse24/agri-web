@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Lock, LogIn } from "lucide-react";
@@ -19,7 +18,6 @@ interface AdminLoginFormProps {
  * Admin-only login form (no public registration).
  */
 export function AdminLoginForm({ nextPath = "/admin" }: AdminLoginFormProps) {
-  const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
 
   const {
@@ -48,8 +46,8 @@ export function AdminLoginForm({ nextPath = "/admin" }: AdminLoginFormProps) {
         ? nextPath
         : "/admin";
 
-    router.push(safeNext);
-    router.refresh();
+    // Full navigation ensures fresh Supabase auth cookies are committed and bypasses any prefetched /admin -> /admin/login redirect cache.
+    window.location.assign(safeNext);
   }
 
   return (

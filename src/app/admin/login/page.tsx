@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { getVerifiedAdmin } from "@/lib/supabase/auth";
@@ -11,6 +12,7 @@ interface AdminLoginPageProps {
 }
 
 async function AdminLoginContent({ searchParams }: AdminLoginPageProps) {
+  await connection();
   const [admin, resolved] = await Promise.all([
     getVerifiedAdmin(),
     searchParams,
