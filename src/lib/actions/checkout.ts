@@ -3,6 +3,7 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabasePublicClient } from "@/lib/supabase/public";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { formatBDT } from "@/lib/utils/currency";
 import { checkRateLimit } from "@/lib/utils/rate-limit";
 import {
@@ -309,7 +310,19 @@ export async function placeCodOrderAction(
   const v = parsed.data;
   const admin = createSupabaseAdminClient();
 
-  const { data, error } = await admin.rpc("place_cod_order", {
+  // Optional signed-in customer ID resolved strictly on the server (never trusted from client)
+  let verifiedUserId: string | null = null;
+  try {
+    const serverSupabase = await createSupabaseServerClient();
+    const {
+      data: { user },
+    } = await serverSupabase.auth.getUser();
+    verifiedUserId = user?.id ?? null;
+  } catch {
+    verifiedUserId = null;
+  }
+
+  const baseRpcArgs = {
     p_idempotency_key: v.idempotencyKey,
     p_customer_name: v.customerName,
     p_customer_phone: v.customerPhone,
@@ -323,7 +336,19 @@ export async function placeCodOrderAction(
       product_id: item.productId,
       quantity: item.quantity,
     })),
+  };
+
+  let { data, error } = await admin.rpc("place_cod_order", {
+    ...baseRpcArgs,
+    p_user_id: verifiedUserId,
   });
+
+  // Backward-compatible fallback if Migration 010 has not been executed yet
+  if (error && (error.code === "PGRST202" || error.message.includes("p_user_id"))) {
+    const legacy = await admin.rpc("place_cod_order", baseRpcArgs);
+    data = legacy.data;
+    error = legacy.error;
+  }
 
   if (error || !data || data.length === 0) {
     return {
@@ -339,6 +364,7 @@ export async function placeCodOrderAction(
   updateTag("catalog");
   revalidatePath("/");
   revalidatePath("/shop");
+  revalidatePath("/account");
   revalidatePath("/admin");
   revalidatePath("/admin/products");
   revalidatePath("/admin/customers");

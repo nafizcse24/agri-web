@@ -16,6 +16,7 @@ import { BrandLogo } from "@/components/layout/brand-logo";
 const NAV_LINKS = [
   { href: "/", labelBn: "হোম", label: "Home" },
   { href: "/shop", labelBn: "সব পণ্য", label: "Shop All" },
+  { href: "/account", labelBn: "আমার অ্যাকাউন্ট / সাইন ইন", label: "Account" },
   { href: "/about", labelBn: "আমাদের গল্প", label: "About Us" },
   { href: "/contact", labelBn: "যোগাযোগ", label: "Contact" },
 ];

@@ -354,6 +354,7 @@ async function runHttpAndHeaderChecks() {
       "/terms",
       "/cart",
       "/checkout",
+      "/login",
       "/sitemap.xml",
       "/robots.txt",
     ];
@@ -400,6 +401,14 @@ async function runHttpAndHeaderChecks() {
       } else {
         fail(`Unauthenticated GET ${route}`, `status=${res.status}, location=${loc}`);
       }
+    }
+
+    const accountRes = await fetch(`${baseUrl}/account`, { redirect: "manual" });
+    const accountLoc = accountRes.headers.get("location") ?? "";
+    if ((accountRes.status === 307 || accountRes.status === 302) && accountLoc.includes("/login")) {
+      ok("Unauthenticated GET /account redirected", `${accountRes.status} -> ${accountLoc}`);
+    } else {
+      fail("Unauthenticated GET /account", `status=${accountRes.status}, location=${accountLoc}`);
     }
 
     // Order confirmation without token must render Next.js 404 fallback and leak zero order details

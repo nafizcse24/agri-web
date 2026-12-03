@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { BrandLogo } from "@/components/layout/brand-logo";
+import { CustomerAuthNav } from "@/components/layout/customer-auth-nav";
 import { MobileNav } from "@/components/navigation/mobile-nav";
 import { useCart } from "@/components/cart/cart-provider";
 
@@ -119,6 +120,8 @@ export function SiteHeader({ cartCount }: SiteHeaderProps) {
             <Search className="size-4 text-primary" />
             <span className="font-bangla hidden md:inline">খুঁজুন</span>
           </Link>
+
+          <CustomerAuthNav />
 
           <Link
             href="/cart"

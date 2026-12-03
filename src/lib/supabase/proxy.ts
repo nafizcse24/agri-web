@@ -18,12 +18,13 @@ export async function updateSupabaseSession(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
   const isAdminRoute = pathname.startsWith("/admin");
+  const isAccountRoute = pathname.startsWith("/account");
   const isLoginRoute = pathname === "/admin/login";
   const hasAuthCookie = request.cookies
     .getAll()
     .some((cookie) => cookie.name.startsWith("sb-"));
 
-  if (!isAdminRoute && !hasAuthCookie) {
+  if (!isAdminRoute && !isAccountRoute && !hasAuthCookie) {
     return supabaseResponse;
   }
 
@@ -57,6 +58,12 @@ export async function updateSupabaseSession(request: NextRequest) {
 
   if (isAdminRoute && !isLoginRoute && !user) {
     const loginUrl = new URL("/admin/login", request.url);
+    loginUrl.searchParams.set("next", pathname);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  if (isAccountRoute && !user) {
+    const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("next", pathname);
     return NextResponse.redirect(loginUrl);
   }

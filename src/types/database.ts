@@ -259,6 +259,7 @@ export interface Database {
         Row: {
           id: string;
           order_number: string;
+          user_id: string | null;
           customer_name: string;
           customer_phone: string;
           division: string;
@@ -289,6 +290,7 @@ export interface Database {
         Insert: {
           id?: string;
           order_number: string;
+          user_id?: string | null;
           customer_name: string;
           customer_phone: string;
           division: string;
@@ -319,6 +321,7 @@ export interface Database {
         Update: {
           id?: string;
           order_number?: string;
+          user_id?: string | null;
           customer_name?: string;
           customer_phone?: string;
           division?: string;
@@ -591,6 +594,7 @@ export interface Database {
           p_customer_note?: string | null;
           p_coupon_code?: string | null;
           p_items: Json;
+          p_user_id?: string | null;
         };
         Returns: Array<{
           order_id: string;

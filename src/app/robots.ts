@@ -13,6 +13,8 @@ export default function robots(): MetadataRoute.Robots {
         disallow: [
           "/admin",
           "/admin/",
+          "/account",
+          "/auth/",
           "/cart",
           "/checkout",
           "/order-confirmation/",

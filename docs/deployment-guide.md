@@ -34,6 +34,7 @@ Reference template: [`.env.example`](../.env.example).
    7. `supabase/migrations/202612020007_phase7_order_management_rpc.sql`
    8. `supabase/migrations/202612020008_phase8_contact_messages.sql`
    9. `supabase/migrations/202612020009_phase10_homepage_offer.sql`
+   10. `supabase/migrations/202612030010_customer_google_auth.sql`
 3. **Important SQL Note**:
    - Do **NOT** run `supabase/seed.sql` if launching with a clean product catalog (use only the core store taxonomy + `store_settings`, or create categories/products cleanly in `/admin`).
    - If you already ran older versions of `0007` or `0008` in dev/staging, re-run updated `202612020007_phase7_order_management_rpc.sql` and `202612020008_phase8_contact_messages.sql` so `COALESCE(auth.role(), '') <> 'service_role'` and `GRANT ALL ON TABLE public.contact_messages TO service_role` are applied.

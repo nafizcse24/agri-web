@@ -12,7 +12,9 @@ import {
   ShieldCheck,
   Tag,
   Truck,
+  User,
 } from "lucide-react";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useCart } from "@/components/cart/cart-provider";
 import {
   BANGLADESH_DIVISIONS,
@@ -80,11 +82,13 @@ export default function CheckoutPage() {
   const [checkingCoupon, setCheckingCoupon] = useState(false);
 
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
 
   const {
     register,
     handleSubmit,
     setValue,
+    getValues,
     watch,
     formState: { errors, isSubmitting },
   } = useForm<CheckoutFormValues>({
@@ -107,6 +111,47 @@ export default function CheckoutPage() {
     () => getDistrictsForDivision(selectedDivision),
     [selectedDivision],
   );
+
+  useEffect(() => {
+    let active = true;
+    async function loadSignedInCustomer() {
+      try {
+        const supabase = createSupabaseBrowserClient();
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (!active || !user) return;
+
+        setSignedInEmail(user.email ?? "Signed-in User");
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("full_name, phone")
+          .eq("id", user.id)
+          .maybeSingle();
+
+        if (!active) return;
+        const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
+        const metaName =
+          (typeof meta.full_name === "string" && meta.full_name) ||
+          (typeof meta.name === "string" && meta.name) ||
+          "";
+
+        const resolvedName = profile?.full_name || metaName;
+        if (resolvedName && !getValues("customerName")) {
+          setValue("customerName", resolvedName);
+        }
+        if (profile?.phone && !getValues("customerPhone")) {
+          setValue("customerPhone", profile.phone);
+        }
+      } catch {
+        // Guest checkout fallback
+      }
+    }
+    loadSignedInCustomer();
+    return () => {
+      active = false;
+    };
+  }, [getValues, setValue]);
 
   useEffect(() => {
     if (!isHydrated || revalidated) return;
@@ -241,8 +286,27 @@ export default function CheckoutPage() {
           অর্ডার চেকআউট (ক্যাশ অন ডেলিভারি)
         </h1>
         <p className="font-bangla text-sm text-muted-foreground">
-          কোনো অ্যাকাউন্ট বা রেজিস্ট্রেশন ছাড়াই সরাসরি অর্ডার সম্পন্ন করুন।
+          কোনো অ্যাকাউন্ট ছাড়াই গেস্ট হিসেবে অর্ডার করুন অথবা গুগল দিয়ে সাইন ইন করে অর্ডার হিস্ট্রি সেভ রাখুন।
         </p>
+        {signedInEmail ? (
+          <div className="inline-flex items-center gap-2 rounded-xl border border-primary/25 bg-secondary px-3.5 py-2 text-xs font-medium text-primary">
+            <User className="size-3.5 text-harvest-orange" />
+            <span>
+              Signed in as <strong>{signedInEmail}</strong> — order will appear in My Account
+            </span>
+          </div>
+        ) : (
+          <div className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-border bg-white px-3.5 py-2 text-xs text-muted-foreground">
+            <User className="size-3.5 text-primary" />
+            <span>Want to save order history?</span>
+            <Link
+              href="/login?next=/checkout"
+              className="font-semibold text-harvest-orange hover:underline"
+            >
+              Sign in with Google →
+            </Link>
+          </div>
+        )}
       </div>
 
       {adjustments.length > 0 ? (
