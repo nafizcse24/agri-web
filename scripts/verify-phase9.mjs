@@ -353,7 +353,6 @@ async function runHttpAndHeaderChecks() {
       "/privacy-policy",
       "/terms",
       "/cart",
-      "/checkout",
       "/login",
       "/sitemap.xml",
       "/robots.txt",
@@ -403,12 +402,25 @@ async function runHttpAndHeaderChecks() {
       }
     }
 
-    const accountRes = await fetch(`${baseUrl}/account`, { redirect: "manual" });
-    const accountLoc = accountRes.headers.get("location") ?? "";
-    if ((accountRes.status === 307 || accountRes.status === 302) && accountLoc.includes("/login")) {
-      ok("Unauthenticated GET /account redirected", `${accountRes.status} -> ${accountLoc}`);
-    } else {
-      fail("Unauthenticated GET /account", `status=${accountRes.status}, location=${accountLoc}`);
+    for (const protectedPath of ["/account", "/checkout"]) {
+      const protectedRes = await fetch(`${baseUrl}${protectedPath}`, {
+        redirect: "manual",
+      });
+      const protectedLoc = protectedRes.headers.get("location") ?? "";
+      if (
+        (protectedRes.status === 307 || protectedRes.status === 302) &&
+        protectedLoc.includes("/login")
+      ) {
+        ok(
+          `Unauthenticated GET ${protectedPath} redirected`,
+          `${protectedRes.status} -> ${protectedLoc}`,
+        );
+      } else {
+        fail(
+          `Unauthenticated GET ${protectedPath}`,
+          `status=${protectedRes.status}, location=${protectedLoc}`,
+        );
+      }
     }
 
     // Order confirmation without token must render Next.js 404 fallback and leak zero order details

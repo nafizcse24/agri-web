@@ -310,7 +310,7 @@ export async function placeCodOrderAction(
   const v = parsed.data;
   const admin = createSupabaseAdminClient();
 
-  // Optional signed-in customer ID resolved strictly on the server (never trusted from client)
+  // Mandatory customer authentication resolved strictly on the server before placing any order
   let verifiedUserId: string | null = null;
   try {
     const serverSupabase = await createSupabaseServerClient();
@@ -320,6 +320,14 @@ export async function placeCodOrderAction(
     verifiedUserId = user?.id ?? null;
   } catch {
     verifiedUserId = null;
+  }
+
+  if (!verifiedUserId) {
+    return {
+      ok: false,
+      message:
+        "অর্ডার নিশ্চিত করতে অনুগ্রহ করে আগে গুগল দিয়ে সাইন ইন করুন · Please sign in with Google before placing an order.",
+    };
   }
 
   const baseRpcArgs = {

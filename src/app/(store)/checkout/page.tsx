@@ -120,7 +120,11 @@ export default function CheckoutPage() {
         const {
           data: { user },
         } = await supabase.auth.getUser();
-        if (!active || !user) return;
+        if (!active) return;
+        if (!user) {
+          router.replace("/login?next=/checkout");
+          return;
+        }
 
         setSignedInEmail(user.email ?? "Signed-in User");
         const { data: profile } = await supabase
@@ -286,7 +290,7 @@ export default function CheckoutPage() {
           অর্ডার চেকআউট (ক্যাশ অন ডেলিভারি)
         </h1>
         <p className="font-bangla text-sm text-muted-foreground">
-          কোনো অ্যাকাউন্ট ছাড়াই গেস্ট হিসেবে অর্ডার করুন অথবা গুগল দিয়ে সাইন ইন করে অর্ডার হিস্ট্রি সেভ রাখুন।
+          আপনার গুগল অ্যাকাউন্টের সাথে যুক্ত করে ক্যাশ অন ডেলিভারিতে অর্ডার সম্পন্ন করুন।
         </p>
         {signedInEmail ? (
           <div className="inline-flex items-center gap-2 rounded-xl border border-primary/25 bg-secondary px-3.5 py-2 text-xs font-medium text-primary">
@@ -298,13 +302,7 @@ export default function CheckoutPage() {
         ) : (
           <div className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-border bg-white px-3.5 py-2 text-xs text-muted-foreground">
             <User className="size-3.5 text-primary" />
-            <span>Want to save order history?</span>
-            <Link
-              href="/login?next=/checkout"
-              className="font-semibold text-harvest-orange hover:underline"
-            >
-              Sign in with Google →
-            </Link>
+            <span>Verifying your signed-in account...</span>
           </div>
         )}
       </div>

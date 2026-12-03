@@ -50,11 +50,14 @@ async function LoginContent({ searchParams }: LoginPageProps) {
             <span>Shikor Account</span>
           </div>
           <h1 className="font-bangla text-2xl font-bold tracking-tight text-foreground">
-            সাইন ইন করুন · Sign In
+            {safeNext === "/checkout"
+              ? "অর্ডার করতে সাইন ইন করুন · Sign in to Order"
+              : "সাইন ইন করুন · Sign In"}
           </h1>
           <p className="font-bangla text-sm leading-relaxed text-muted-foreground">
-            এক ক্লিকে গুগল অ্যাকাউন্ট দিয়ে যুক্ত হোন এবং আপনার সকল অর্ডার ও
-            কুরিয়ার ট্র্যাকিং এক জায়গায় দেখুন।
+            {safeNext === "/checkout"
+              ? "পণ্য ব্রাউজ করা সবার জন্য উন্মুক্ত। অর্ডার সম্পন্ন ও ট্র্যাকিং নিশ্চিত করতে অনুগ্রহ করে আপনার গুগল অ্যাকাউন্ট দিয়ে সাইন ইন করুন।"
+              : "এক ক্লিকে গুগল অ্যাকাউন্ট দিয়ে যুক্ত হোন এবং আপনার সকল অর্ডার ও কুরিয়ার ট্র্যাকিং এক জায়গায় দেখুন।"}
           </p>
         </div>
 
@@ -72,11 +75,11 @@ async function LoginContent({ searchParams }: LoginPageProps) {
         <div className="rounded-2xl border border-border bg-secondary/50 p-4 text-xs text-muted-foreground space-y-1.5">
           <p className="flex items-center gap-1.5 font-semibold text-foreground">
             <ShieldCheck className="size-4 text-primary" />
-            <span className="font-bangla">অ্যাকাউন্ট ছাড়াও কেনাকাটা চালু আছে</span>
+            <span className="font-bangla">অর্ডার করার আগে লগইন বাধ্যতামূলক</span>
           </p>
           <p className="font-bangla leading-relaxed">
-            গুগল লগইন সম্পূর্ণ ঐচ্ছিক — চাইলে গেস্ট হিসেবেও সরাসরি ক্যাশ অন
-            ডেলিভারিতে অর্ডার করতে পারবেন।
+            আপনি লগইন ছাড়াই ওয়েবসাইটের সব পণ্য দেখতে ও কার্টে যোগ করতে পারবেন;
+            শুধুমাত্র অর্ডার কনফার্ম করার আগে গুগল সাইন-ইন প্রয়োজন হবে।
           </p>
         </div>
 
@@ -84,14 +87,14 @@ async function LoginContent({ searchParams }: LoginPageProps) {
           <Button
             variant="ghost"
             size="sm"
-            render={<Link href={safeNext === "/checkout" ? "/checkout" : "/shop"} />}
+            render={<Link href={safeNext === "/checkout" ? "/cart" : "/shop"} />}
             className="font-bangla w-full text-primary"
           >
             <ShoppingBag className="size-4" />
             <span>
               {safeNext === "/checkout"
-                ? "লগইন ছাড়াই চেকআউটে ফিরুন · Guest Checkout"
-                : "কেনাকাটা চালিয়ে যান · Continue Shopping"}
+                ? "কার্টে ফিরে যান · Back to Cart"
+                : "পণ্য ব্রাউজ চালিয়ে যান · Browse Store"}
             </span>
           </Button>
           <Link

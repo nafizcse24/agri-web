@@ -260,7 +260,7 @@ export default function CartPage() {
               </dl>
 
               <p className="font-bangla text-xs leading-relaxed text-muted-foreground">
-                চেকআউটে জেলা নির্বাচন ও কুপন প্রয়োগের পর চূড়ান্ত মোট হিসাব প্রদর্শিত হবে।
+                চেকআউটে জেলা নির্বাচন ও কুপন প্রয়োগের পর চূড়ান্ত মোট হিসাব প্রদর্শিত হবে। অর্ডার সম্পন্ন করার আগে গুগল অ্যাকাউন্ট দিয়ে সাইন ইন প্রয়োজন হবে।
               </p>
 
               <Button
