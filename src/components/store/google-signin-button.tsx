@@ -35,6 +35,8 @@ function GoogleLogo({ className }: { className?: string }) {
 
 /**
  * Initiates customer login via Google OAuth using Supabase Auth PKCE flow.
+ * Stores desired post-login path in a cookie so `redirectTo` remains clean (/auth/callback)
+ * without query-string mismatches against Supabase Redirect URL allowlists.
  */
 export function GoogleSignInButton({
   nextPath = "/account",
@@ -50,10 +52,16 @@ export function GoogleSignInButton({
     try {
       const supabase = createSupabaseBrowserClient();
       const safeNext =
-        nextPath.startsWith("/") && !nextPath.startsWith("//")
+        nextPath.startsWith("/") &&
+        !nextPath.startsWith("//") &&
+        !nextPath.startsWith("/admin")
           ? nextPath
           : "/account";
-      const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(safeNext)}`;
+
+      // Store post-login redirect target safely in cookie for /auth/callback
+      document.cookie = `shikor_auth_next=${encodeURIComponent(safeNext)}; path=/; max-age=600; SameSite=Lax`;
+
+      const redirectTo = `${window.location.origin}/auth/callback`;
 
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",

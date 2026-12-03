@@ -1,40 +1,91 @@
-import { NextResponse } from "next/server";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
+import type { Database } from "@/types/database";
+import { getSupabasePublicEnv } from "@/lib/validations/public-env";
 
-function sanitizeNextPath(raw: string | null): string {
-  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) {
+function sanitizeNextPath(raw: string | null | undefined): string {
+  if (!raw) return "/account";
+  let decoded = raw;
+  try {
+    decoded = decodeURIComponent(raw);
+  } catch {
+    decoded = raw;
+  }
+  if (!decoded.startsWith("/") || decoded.startsWith("//")) {
     return "/account";
   }
-  // Never bounce customer Google logins into admin login
-  if (raw.startsWith("/admin")) {
+  if (decoded.startsWith("/admin")) {
     return "/account";
   }
-  return raw;
+  return decoded;
 }
 
 /**
- * Handles Supabase Auth PKCE callback for customer Google OAuth sign-in.
+ * Handles Supabase Auth PKCE callback for Google OAuth sign-in.
+ * Writes auth cookies directly onto the returned NextResponse.redirect() object
+ * so sessions are guaranteed to persist across Next.js / Vercel redirects.
  */
-export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url);
+export async function GET(request: NextRequest) {
+  const { searchParams, origin } = request.nextUrl;
   const code = searchParams.get("code");
-  const nextPath = sanitizeNextPath(searchParams.get("next"));
+  const oauthError =
+    searchParams.get("error_description") || searchParams.get("error");
+
+  const nextCookie = request.cookies.get("shikor_auth_next")?.value;
+  const nextPath = sanitizeNextPath(searchParams.get("next") || nextCookie);
 
   const forwardedHost = request.headers.get("x-forwarded-host");
   const isLocalEnv = process.env.NODE_ENV === "development";
   const redirectBase =
     !isLocalEnv && forwardedHost ? `https://${forwardedHost}` : origin;
 
-  if (code) {
-    const supabase = await createSupabaseServerClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-
-    if (!error) {
-      return NextResponse.redirect(`${redirectBase}${nextPath}`);
-    }
+  if (oauthError) {
+    const errRes = NextResponse.redirect(
+      `${redirectBase}/login?error=${encodeURIComponent(oauthError)}`,
+    );
+    errRes.cookies.delete("shikor_auth_next");
+    return errRes;
   }
 
-  return NextResponse.redirect(
-    `${redirectBase}/login?error=${encodeURIComponent("Google sign-in could not be completed. Please try again.")}`,
+  if (code) {
+    const response = NextResponse.redirect(`${redirectBase}${nextPath}`);
+    response.cookies.delete("shikor_auth_next");
+
+    const { NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_KEY } =
+      getSupabasePublicEnv();
+
+    const supabase = createServerClient<Database>(
+      NEXT_PUBLIC_SUPABASE_URL,
+      NEXT_PUBLIC_SUPABASE_KEY,
+      {
+        cookies: {
+          getAll() {
+            return request.cookies.getAll();
+          },
+          setAll(cookiesToSet) {
+            cookiesToSet.forEach(({ name, value, options }) =>
+              response.cookies.set(name, value, options),
+            );
+          },
+        },
+      },
+    );
+
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (!error) {
+      return response;
+    }
+
+    const failRes = NextResponse.redirect(
+      `${redirectBase}/login?error=${encodeURIComponent(error.message || "Google sign-in failed. Please try again.")}`,
+    );
+    failRes.cookies.delete("shikor_auth_next");
+    return failRes;
+  }
+
+  const missingCodeRes = NextResponse.redirect(
+    `${redirectBase}/login?error=${encodeURIComponent("Google sign-in code was missing or expired. Please try again.")}`,
   );
+  missingCodeRes.cookies.delete("shikor_auth_next");
+  return missingCodeRes;
 }

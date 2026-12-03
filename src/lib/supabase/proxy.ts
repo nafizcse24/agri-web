@@ -17,6 +17,16 @@ export async function updateSupabaseSession(request: NextRequest) {
   }
 
   const pathname = request.nextUrl.pathname;
+
+  // Rescue OAuth PKCE callbacks if Supabase redirected to Site URL `/` with `?code=`
+  if (pathname === "/" && request.nextUrl.searchParams.has("code")) {
+    const callbackUrl = new URL("/auth/callback", request.url);
+    request.nextUrl.searchParams.forEach((val, key) => {
+      callbackUrl.searchParams.set(key, val);
+    });
+    return NextResponse.redirect(callbackUrl);
+  }
+
   const isAdminRoute = pathname.startsWith("/admin");
   const isAccountRoute = pathname.startsWith("/account");
   const isCheckoutRoute = pathname.startsWith("/checkout");
