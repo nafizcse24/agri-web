@@ -13,8 +13,8 @@
 - **Delivery Policy**: Inside Dhaka `৳70` (`7000` poisha), Outside Dhaka `৳130` (`13000` poisha), **no free delivery** (`free_delivery_threshold_poisha = NULL`).
 - **Theme**: **White + Dark Green + Harvest Orange + Heritage Red**
 - **Master Spec**: `agri_ecommerce_ai_workflow_supabase.txt`
-- **Current Status**: **Demo Data Cleared, Deployment-Ready & Pushed to GitHub (`main`)**
-- **Next Phase**: **Vercel Production Launch / Phase 11 — Portfolio and Documentation**
+- **Current Status**: **Phases 0–11 Complete — Live Storefront, Admin Portal, Google Auth & Portfolio Documentation Finished**
+- **Next Phase**: **Store Operations / Future V2 Enhancements**
 
 ---
 
@@ -136,17 +136,20 @@
 
 ---
 
-## Future Preparation (For Phase 10 — Deployment and Production Launch)
-### Demo Data Cleanup & Production Prep (Completed)
-1. **Database Cleanup (`npm run db:clear-demo` / `scripts/clear-demo-data.mjs`)**:
-   - Cleared demo orders (`2`), order items (`2`), demo coupon (`1`), demo products (`15`), demo product images (`17`), `/images/demo/*` category image URLs, and `X` placeholder phone/WhatsApp values in `store_settings`.
-   - Preserved admin account (`profiles`), `store_settings` (`Inside Dhaka ৳70`, `Outside Dhaka ৳130`), and the 7 structural storefront categories so navigation links remain healthy.
-   - Fixed missing `GRANT ALL ON TABLE public.contact_messages TO service_role` in `supabase/migrations/202612020008_phase8_contact_messages.sql`.
-2. **Codebase Cleanup**:
-   - Removed unused `src/lib/mock/catalog.ts`, `src/lib/mock/homepage.ts`, and `src/components/home/testimonials-section.tsx` (`DEMO_TESTIMONIALS`) from the live homepage.
-   - Moved hero and brand story SVG assets into `public/images/brand/` and updated `HeroSection` and `BrandStorySection`.
-   - Added bilingual `EmptyState` fallbacks in `FeaturedCategoriesSection` and `ProductShowcaseSection` when inventory is empty.
-3. **Deployment Documentation**:
-   - Created `docs/deployment-guide.md` covering Vercel setup, environment variables, Supabase migrations/storage, admin creation, backups, custom domain/HTTPS, and smoke testing.
-4. **Action Needed in Supabase SQL Editor**:
-   - Re-run updated **[202612020007_phase7_order_management_rpc.sql](file:///Users/mdnafiziqbal/mac_stroage/Agri_web/supabase/migrations/202612020007_phase7_order_management_rpc.sql)** and **[202612020008_phase8_contact_messages.sql](file:///Users/mdnafiziqbal/mac_stroage/Agri_web/supabase/migrations/202612020008_phase8_contact_messages.sql)** in Supabase SQL Editor to apply the `service_role` grant/check fixes.
+### Phase 10 — Deployment, Kushtia Catalog & Live Storefront Controls (Completed)
+1. **Production Cleanup & Launch**: Cleared all seeded demo data, deployed to Vercel, removed fake homepage testimonials, added `docs/deployment-guide.md`, hardened admin login (`window.location.assign` + `service_role` fallback), and verified all live Supabase migrations (`0001`–`0010`).
+2. **Real Kushtia Store Catalog**: Populated the 7 authentic Kushtia products (`KST-SWT-01`, `KST-SWT-02`, `KST-SNK-04`, `KST-AGR-02`, `KST-TXT-02`, `KST-CRF-02`, `KST-CRF-01`).
+3. **Direct Signed Storage Uploads (`createSignedImageUploadsAction`)**: Replaced `FormData` Server Action image payloads with direct browser-to-Supabase `uploadToSignedUrl()` (bypassing Next.js 1 MB / Vercel 4.5 MB limits) and isolated `src/lib/validations/public-env.ts`.
+4. **Homepage Offer Editor & Most Featured Hero Spotlight (`/admin/offers`, `/admin/products`)**: Added dynamic promotional banner & announcement strip editor (`202612020009`) plus one-click **Crown (`Most Featured`)** product pin for the homepage Hero card.
+5. **Customer Google OAuth Login (`202612030010`)**: Added `/login`, `/auth/callback`, `/account` (profile + order history), header auth pill, and enforced mandatory Google sign-in before ordering (`/checkout` + `placeCodOrderAction`) while keeping catalog/cart browsing 100% open.
+
+### Phase 11 — Portfolio and Documentation (Completed)
+1. **Portfolio Case Study & Technical Docs (`docs/portfolio-showcase.md`)**:
+   - Documented short resume/portfolio summary, business problem & solution, Mermaid System Architecture Diagram, complete Mermaid Database ER Diagram, Supabase RLS security breakdown, 6 concrete technical challenges & engineering solutions, screenshot capture checklist (`docs/screenshots/`), V1 known limitations, and V2+ future roadmap (without implementing V2+ scope bloat).
+2. **Flagship Project README (`README.md`)**:
+   - Upgraded `README.md` with project overview, feature breakdown, Mermaid architecture diagram, security overview, setup/migration/verification scripts (`verify:supabase`, `verify:phase9`), and Phases 0–11 marked complete.
+
+### Final Verification Status
+- `npm run verify:supabase` — **Passed** (`All Supabase checks passed.`)
+- `npm run verify:phase9` — **Passed (`0` failures; `46` client JS chunks clean, RLS active, checkout idempotency + stock restoration verified, all public/protected HTTP route checks passed)**
+- Schema checks: `orders.user_id`, `store_settings.homepage_offer`, `contact_messages` (`service_role` grant), and updated `admin_update_order` — **All OK**
