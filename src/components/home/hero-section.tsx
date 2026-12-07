@@ -76,7 +76,7 @@ export function HeroSection({ heroProduct = null }: HeroSectionProps) {
               className="font-bangla text-base"
             >
               <span>এখনই কিনুন · Shop Now</span>
-              <ArrowRight className="size-4" />
+              <ArrowRight className="size-4 transition-transform duration-200 motion-safe:group-hover/button:translate-x-1" />
             </Button>
             <Button
               variant="outline"
@@ -123,7 +123,7 @@ export function HeroSection({ heroProduct = null }: HeroSectionProps) {
           {heroProduct ? (
             <Link
               href={`/products/${heroProduct.slug}`}
-              className="group block overflow-hidden rounded-3xl border border-border bg-white p-3 shadow-lg transition-all hover:border-primary/40 hover:shadow-xl sm:p-4"
+              className="group block overflow-hidden rounded-3xl border border-border bg-white p-3 shadow-lg transition-all duration-300 ease-out hover:border-primary/40 hover:shadow-xl motion-safe:hover:-translate-y-1 sm:p-4"
             >
               <div className="relative aspect-[640/520] w-full overflow-hidden rounded-2xl bg-secondary">
                 {heroProduct.imageUrl ? (
@@ -133,7 +133,7 @@ export function HeroSection({ heroProduct = null }: HeroSectionProps) {
                     fill
                     priority
                     sizes="(max-width: 1024px) 100vw, 50vw"
-                    className="object-cover transition-transform duration-300 group-hover:scale-105"
+                    className="object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.03]"
                   />
                 ) : (
                   <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-primary/70">
@@ -187,7 +187,7 @@ export function HeroSection({ heroProduct = null }: HeroSectionProps) {
                   </div>
                   <span className="inline-flex items-center gap-1 rounded-full bg-harvest-orange px-3 py-1.5 font-semibold text-white transition-colors group-hover:bg-harvest-orange-hover">
                     <span>View</span>
-                    <ArrowRight className="size-3.5" />
+                    <ArrowRight className="size-3.5 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" />
                   </span>
                 </div>
               </div>

@@ -115,9 +115,9 @@ export function SiteHeader({ cartCount }: SiteHeaderProps) {
           <Link
             href="/search"
             aria-label="Search products"
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-white px-3 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="group inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-white px-3 text-xs font-medium text-foreground transition-all duration-200 hover:border-primary/40 hover:bg-secondary hover:text-primary hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:active:scale-[0.98]"
           >
-            <Search className="size-4 text-primary" />
+            <Search className="size-4 text-primary transition-transform duration-200 motion-safe:group-hover:scale-110" />
             <span className="font-bangla hidden md:inline">খুঁজুন</span>
           </Link>
 
@@ -126,9 +126,9 @@ export function SiteHeader({ cartCount }: SiteHeaderProps) {
           <Link
             href="/cart"
             aria-label={`Shopping cart with ${displayCount} items`}
-            className="relative inline-flex h-9 items-center gap-2 rounded-lg border border-primary/25 bg-primary px-3 text-sm font-medium text-white transition-colors hover:bg-forest-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="group relative inline-flex h-9 items-center gap-2 rounded-lg border border-primary/25 bg-primary px-3 text-sm font-medium text-white transition-all duration-200 hover:bg-forest-bg hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:active:scale-[0.98]"
           >
-            <ShoppingBag className="size-4 text-white" />
+            <ShoppingBag className="size-4 text-white transition-transform duration-200 motion-safe:group-hover:scale-110" />
             <span className="font-bangla hidden sm:inline">কার্ট</span>
             <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-harvest-orange px-1.5 py-0.5 tabular-nums text-[11px] font-bold leading-none text-white">
               {displayCount}

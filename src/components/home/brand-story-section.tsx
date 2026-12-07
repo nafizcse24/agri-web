@@ -14,14 +14,14 @@ export function BrandStorySection() {
     >
       <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-16">
         <div className="lg:col-span-5">
-          <div className="overflow-hidden rounded-3xl border border-border bg-white p-3 shadow-sm">
+          <div className="group overflow-hidden rounded-3xl border border-border bg-white p-3 shadow-sm transition-shadow duration-300 hover:shadow-md">
             <div className="relative aspect-[560/440] w-full overflow-hidden rounded-2xl bg-secondary">
               <Image
                 src="/images/brand/story-heritage.svg"
                 alt="Rural Bengal agricultural harvest and artisan basket illustration"
                 fill
                 sizes="(max-width: 1024px) 100vw, 42vw"
-                className="object-cover"
+                className="object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.03]"
               />
             </div>
           </div>
@@ -44,7 +44,7 @@ export function BrandStorySection() {
           </p>
 
           <div className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-2">
-            <div className="rounded-2xl border border-border bg-white p-4 shadow-xs">
+            <div className="rounded-2xl border border-border bg-white p-4 shadow-xs transition-all duration-200 hover:border-primary/40 hover:shadow-sm motion-safe:hover:-translate-y-0.5">
               <p className="font-bangla text-sm font-semibold text-primary">
                 ট্রেসযোগ্য আঞ্চলিক উৎস
               </p>
@@ -53,7 +53,7 @@ export function BrandStorySection() {
                 উল্লেখ থাকে।
               </p>
             </div>
-            <div className="rounded-2xl border border-border bg-white p-4 shadow-xs">
+            <div className="rounded-2xl border border-border bg-white p-4 shadow-xs transition-all duration-200 hover:border-primary/40 hover:shadow-sm motion-safe:hover:-translate-y-0.5">
               <p className="font-bangla text-sm font-semibold text-primary">
                 ন্যায্য মূল্য ও মান যাচাই
               </p>
@@ -71,7 +71,7 @@ export function BrandStorySection() {
               className="font-bangla"
             >
               <span>আমাদের সম্পর্কে আরও জানুন · About Shikor</span>
-              <ArrowRight className="size-4" />
+              <ArrowRight className="size-4 transition-transform duration-200 motion-safe:group-hover/button:translate-x-1" />
             </Button>
           </div>
         </div>

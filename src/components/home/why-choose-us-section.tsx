@@ -55,10 +55,10 @@ export function WhyChooseUsSection() {
           return (
             <div
               key={pillar.titleEn}
-              className="rounded-2xl border border-border bg-white p-6 shadow-xs transition-colors hover:border-primary/40"
+              className="group rounded-2xl border border-border bg-white p-6 shadow-xs transition-all duration-250 ease-out hover:border-primary/45 hover:shadow-md motion-safe:hover:-translate-y-1"
             >
-              <div className="flex size-11 items-center justify-center rounded-xl border border-primary/15 bg-secondary text-primary">
-                <Icon className="size-5 text-harvest-orange" />
+              <div className="flex size-11 items-center justify-center rounded-xl border border-primary/15 bg-secondary text-primary transition-colors duration-250 group-hover:border-harvest-orange/35 group-hover:bg-harvest-orange-soft">
+                <Icon className="size-5 text-harvest-orange transition-transform duration-250 motion-safe:group-hover:scale-110" />
               </div>
               <h3 className="font-bangla mt-4 text-lg font-semibold text-foreground">
                 {pillar.titleBn}

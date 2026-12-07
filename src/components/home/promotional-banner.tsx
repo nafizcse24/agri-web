@@ -71,7 +71,7 @@ export function PromotionalBanner({
                 className="font-bangla"
               >
                 <span>{offer.ctaLabel}</span>
-                <ArrowRight className="size-4" />
+                <ArrowRight className="size-4 transition-transform duration-200 motion-safe:group-hover/button:translate-x-1" />
               </Button>
             ) : (
               <Button
@@ -81,7 +81,7 @@ export function PromotionalBanner({
                 className="font-bangla"
               >
                 <span>{offer.ctaLabel}</span>
-                <ArrowRight className="size-4" />
+                <ArrowRight className="size-4 transition-transform duration-200 motion-safe:group-hover/button:translate-x-1" />
               </Button>
             )}
           </div>

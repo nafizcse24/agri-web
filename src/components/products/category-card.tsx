@@ -26,12 +26,12 @@ export function CategoryCard({ category, className }: CategoryCardProps) {
     <Link
       href={`/category/${category.slug}`}
       className={cn(
-        "group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-white p-5 shadow-xs transition-all duration-200 hover:border-primary/45 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-white p-5 shadow-xs transition-all duration-250 ease-out hover:border-primary/45 hover:shadow-md motion-safe:hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         className,
       )}
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-primary/15 bg-secondary text-primary">
+        <div className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-primary/15 bg-secondary text-primary transition-transform duration-300 ease-out motion-safe:group-hover:scale-105">
           {category.imageUrl ? (
             <Image
               src={category.imageUrl}
@@ -45,8 +45,8 @@ export function CategoryCard({ category, className }: CategoryCardProps) {
           )}
         </div>
 
-        <span className="flex size-8 items-center justify-center rounded-full border border-border bg-secondary/60 text-muted-foreground transition-colors group-hover:border-harvest-orange/40 group-hover:bg-harvest-orange-soft group-hover:text-harvest-orange">
-          <ArrowUpRight className="size-4" />
+        <span className="flex size-8 items-center justify-center rounded-full border border-border bg-secondary/60 text-muted-foreground transition-all duration-200 group-hover:border-harvest-orange/40 group-hover:bg-harvest-orange-soft group-hover:text-harvest-orange">
+          <ArrowUpRight className="size-4 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5" />
         </span>
       </div>
 

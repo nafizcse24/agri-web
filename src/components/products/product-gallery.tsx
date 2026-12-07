@@ -31,7 +31,7 @@ export function ProductGallery({
 
   return (
     <div className="space-y-4">
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl border border-border bg-secondary shadow-xs">
+      <div className="group relative aspect-[4/3] w-full overflow-hidden rounded-3xl border border-border bg-secondary shadow-xs">
         {activeImage ? (
           <Image
             src={activeImage.imageUrl}
@@ -39,7 +39,7 @@ export function ProductGallery({
             fill
             priority
             sizes="(max-width: 1024px) 100vw, 50vw"
-            className="object-cover"
+            className="object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.03]"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center">
@@ -78,10 +78,10 @@ export function ProductGallery({
                 type="button"
                 onClick={() => setSelectedIndex(idx)}
                 aria-label={`View image ${idx + 1} of ${productName}`}
-                className={`relative aspect-[4/3] overflow-hidden rounded-xl border transition-all ${
+                className={`relative aspect-[4/3] overflow-hidden rounded-xl border transition-all duration-200 ${
                   isSelected
                     ? "border-forest-sage ring-2 ring-forest-sage/40"
-                    : "border-forest-border opacity-75 hover:border-forest-sage/50 hover:opacity-100"
+                    : "border-forest-border opacity-75 hover:border-forest-sage/50 hover:opacity-100 motion-safe:hover:-translate-y-0.5"
                 }`}
               >
                 <Image

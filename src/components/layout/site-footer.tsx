@@ -96,7 +96,7 @@ export async function SiteFooter() {
                     href={whatsappHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:border-[#FB923C] hover:text-[#FB923C]"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium text-white transition-all duration-200 hover:border-[#FB923C] hover:bg-white/15 hover:text-[#FB923C] motion-safe:hover:-translate-y-0.5"
                   >
                     <MessageCircle className="size-3.5" />
                     WhatsApp
@@ -107,7 +107,7 @@ export async function SiteFooter() {
                     href={settings.facebookUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:border-[#FB923C] hover:text-[#FB923C]"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium text-white transition-all duration-200 hover:border-[#FB923C] hover:bg-white/15 hover:text-[#FB923C] motion-safe:hover:-translate-y-0.5"
                   >
                     <FacebookIcon className="size-3.5" />
                     Facebook
@@ -118,7 +118,7 @@ export async function SiteFooter() {
                     href={settings.instagramUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:border-[#FB923C] hover:text-[#FB923C]"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium text-white transition-all duration-200 hover:border-[#FB923C] hover:bg-white/15 hover:text-[#FB923C] motion-safe:hover:-translate-y-0.5"
                   >
                     <InstagramIcon className="size-3.5" />
                     Instagram
@@ -140,7 +140,7 @@ export async function SiteFooter() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="inline-flex items-baseline gap-1.5 text-white/80 transition-colors hover:text-[#FB923C]"
+                    className="inline-flex items-baseline gap-1.5 text-white/80 transition-all duration-150 hover:text-[#FB923C] motion-safe:hover:translate-x-0.5"
                   >
                     <span className="font-bangla">{link.labelBn}</span>
                     <span className="text-[11px] text-white/55">
@@ -164,7 +164,7 @@ export async function SiteFooter() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="inline-flex items-baseline gap-1.5 text-white/80 transition-colors hover:text-[#FB923C]"
+                    className="inline-flex items-baseline gap-1.5 text-white/80 transition-all duration-150 hover:text-[#FB923C] motion-safe:hover:translate-x-0.5"
                   >
                     <span className="font-bangla">{link.labelBn}</span>
                     <span className="text-[11px] text-white/55">

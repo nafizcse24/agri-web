@@ -33,10 +33,10 @@ export function FeaturedCategoriesSection({
 
         <Link
           href="/shop"
-          className="font-bangla inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition-colors hover:text-harvest-orange"
+          className="group font-bangla inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition-colors hover:text-harvest-orange"
         >
           <span>সব পণ্য দেখুন</span>
-          <ArrowRight className="size-4" />
+          <ArrowRight className="size-4 transition-transform duration-200 motion-safe:group-hover:translate-x-1" />
         </Link>
       </div>
 

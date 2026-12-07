@@ -62,7 +62,7 @@ export function ProductCard({
   return (
     <article
       className={cn(
-        "group flex flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-xs transition-all duration-200 hover:border-primary/45 hover:shadow-md",
+        "group flex flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-xs transition-all duration-250 ease-out hover:border-primary/45 hover:shadow-md motion-safe:hover:-translate-y-1",
         className,
       )}
     >
@@ -76,7 +76,7 @@ export function ProductCard({
             alt={product.imageAlt ?? product.name}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-            className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            className="object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.04]"
           />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-secondary p-4 text-center">
@@ -123,7 +123,7 @@ export function ProductCard({
           )}
           {product.originLocation ? (
             <span className="inline-flex items-center gap-1 truncate">
-              <MapPin className="size-3 shrink-0 text-harvest-orange" />
+              <MapPin className="size-3 shrink-0 text-harvest-orange transition-transform duration-200 motion-safe:group-hover:scale-110" />
               {product.originLocation}
             </span>
           ) : null}
@@ -181,7 +181,7 @@ export function ProductCard({
             aria-label={`Add ${product.name} to cart`}
             className="font-bangla"
           >
-            <ShoppingBag className="size-3.5" />
+            <ShoppingBag className="size-3.5 transition-transform duration-200 motion-safe:group-hover/button:scale-110" />
             <span>{isOutOfStock ? "স্টক নেই" : "কার্টে যোগ"}</span>
           </Button>
         </div>
